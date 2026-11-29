@@ -22,7 +22,10 @@
   /* The Offseason panel */
   --teal: #12302e;
   --teal-line: #5e8f89;
-  --teal-ink: #a9c7c2;
+
+  /* QuantEdge panel */
+  --plum: #251f45;
+  --plum-line: #8f82cf;
 
   /* Type */
   --serif: 'Instrument Serif', Georgia, serif;

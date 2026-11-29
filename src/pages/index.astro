@@ -56,7 +56,9 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
       em="still developing."
       lede="Things I build on my own time."
     />
-    {projects.map((p, i) => <ProjectFeature index={i + 1} project={p} />)}
+    <div class="projects">
+      {projects.map((p, i) => <ProjectFeature index={i + 1} project={p} />)}
+    </div>
     {
       emptySlots > 0 && (
         <div class="slots">
@@ -173,6 +175,11 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
     gap: clamp(48px, 6vw, 72px);
     padding: var(--section-y) 0;
     border-top: 1px solid var(--rule);
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    gap: 24px;
   }
   .slots {
     display: grid;

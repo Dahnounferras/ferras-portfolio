@@ -17,7 +17,7 @@ Requires Node 22.23+.
 | --- | --- |
 | Name, intro, email, social links, gear | `src/data/site.ts` |
 | Bandwidth roles (timeline) | `src/data/roles.json` — dates only; bars + durations are computed at build |
-| Side projects | `src/data/projects.json` — add an entry and it replaces an "Unexposed" slot |
+| Side projects | `src/data/projects.json` — add an entry and it gets its own card; `art` picks the panel drawing (`bracket` or `chart`) |
 | Portrait | replace `src/assets/portrait.jpg` (any size, 4:5 crop) |
 
 ## Adding photos

@@ -3,6 +3,7 @@ interface Props {
   index: number;
   project: {
     title: string;
+    art: string; // 'bracket' | 'chart'
     status: string;
     summary: string;
     tags: string[];
@@ -13,18 +14,29 @@ interface Props {
   };
 }
 const { index, project: p } = Astro.props;
+const links = p.links.filter((l) => l.href !== '#');
 ---
 
 <article class="feature">
-  <div class="visual">
-    <!-- Abstract bracket — swap for a screenshot when the app has one -->
-    <div class="bracket" aria-hidden="true">
-      <div class="col c1"><span></span><span></span><span></span><span></span></div>
-      <div class="col c2"><span></span><span></span></div>
-      <div class="col c3"><span></span></div>
-      <div class="winner"><span><i></i></span></div>
-    </div>
-    <span class="mono tag">[ Screenshot ]</span>
+  <!-- Abstract art — swap for a screenshot when the app has one -->
+  <div class:list={['visual', `art-${p.art}`]} aria-hidden="true">
+    {
+      p.art === 'chart' ? (
+        <svg class="chart" viewBox="0 0 420 200" fill="none">
+          <path class="grid" d="M0 20H420M0 73H420M0 126H420M0 179H420" />
+          <path class="series" d="M0 158L60 140L120 148L180 108L240 118L300 72L360 82L420 34" />
+          <path class="series second" d="M0 172L60 166L120 132L180 144L240 150L300 122L360 128L420 100" />
+          <circle cx="420" cy="34" r="5" />
+        </svg>
+      ) : (
+        <div class="bracket">
+          <div class="col c1"><span></span><span></span><span></span><span></span></div>
+          <div class="col c2"><span></span><span></span></div>
+          <div class="col c3"><span></span></div>
+          <div class="winner"><span><i></i></span></div>
+        </div>
+      )
+    }
   </div>
   <div class="body">
     <div class="top">
@@ -39,33 +51,55 @@ const { index, project: p } = Astro.props;
         <div><dt>Stack</dt><dd>{p.stack}</dd></div>
         <div><dt>Year</dt><dd>{p.year}</dd></div>
       </dl>
-      <div class="links">
+      {links.length > 0 && <div class="links">
         {
-          p.links.filter((l) => l.href !== '#').map((l) => (
+          links.map((l) => (
             <a class:list={['btn', { 'btn--solid': l.primary }]} href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
               {l.label} <span aria-hidden="true">→</span>
             </a>
           ))
         }
-      </div>
+      </div>}
     </div>
   </div>
 </article>
 
 <style>
   .feature {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr));
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--rule);
   }
   .visual {
-    position: relative;
-    min-height: 420px;
+    height: clamp(220px, 24vw, 300px);
     background: var(--teal);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 48px;
+    padding: 32px 48px;
+  }
+  .visual.art-chart {
+    background: var(--plum);
+  }
+  svg.chart {
+    width: 100%;
+    max-width: 420px;
+    max-height: 100%;
+    overflow: visible;
+  }
+  .grid {
+    stroke: var(--plum-line);
+    opacity: 0.35;
+  }
+  .series {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .series.second {
+    stroke: var(--plum-line);
+  }
+  circle {
+    fill: var(--ink);
   }
   .bracket {
     display: flex;
@@ -118,19 +152,13 @@ const { index, project: p } = Astro.props;
     border-radius: 50%;
     background: var(--ink);
   }
-  .tag {
-    position: absolute;
-    left: 20px;
-    bottom: 16px;
-    font-size: 11px;
-    color: var(--teal-ink);
-  }
   .body {
+    flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 40px;
-    padding: clamp(28px, 4vw, 56px);
+    padding: clamp(24px, 3vw, 40px);
   }
   .top,
   .bottom {
@@ -150,7 +178,7 @@ const { index, project: p } = Astro.props;
     background: var(--accent);
   }
   .name {
-    font-size: clamp(48px, 5vw, 72px);
+    font-size: clamp(44px, 4.5vw, 64px);
   }
   .tags {
     list-style: none;

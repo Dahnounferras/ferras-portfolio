@@ -3,6 +3,7 @@
   "projects": [
     {
       "title": "The Offseason",
+      "art": "bracket",
       "status": "In development",
       "summary": "A free platform for running recreational sports leagues — schedules, standings, brackets and player stats in one place.",
       "tags": ["Scheduling", "Standings", "Brackets", "Player stats"],
@@ -12,6 +13,19 @@
       "links": [
         { "label": "Visit the-offseason.vercel.app", "href": "https://the-offseason.vercel.app/", "primary": true },
         { "label": "Case study", "href": "#" }
+      ]
+    },
+    {
+      "title": "QuantEdge",
+      "art": "chart",
+      "status": "In development",
+      "summary": "Fundamentals charting for retail investors — compare valuation, revenue and earnings across companies, with correlation and insider-trading views.",
+      "tags": ["Custom charts", "Company pages", "Correlation", "Insider trades"],
+      "role": "Full-stack, built with a collaborator",
+      "stack": "React, TypeScript, D3, Java, Spring Boot, Firebase",
+      "year": "2025 — now",
+      "links": [
+        { "label": "Visit quantedge-ui.vercel.app", "href": "https://quantedge-ui.vercel.app/", "primary": true }
       ]
     }
   ]
