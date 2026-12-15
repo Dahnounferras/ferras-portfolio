@@ -6,27 +6,80 @@
       "art": "bracket",
       "status": "In development",
       "summary": "A free platform for running recreational sports leagues — schedules, standings, brackets and player stats in one place.",
-      "tags": ["Scheduling", "Standings", "Brackets", "Player stats"],
+      "tags": [
+        "Scheduling",
+        "Standings",
+        "Brackets",
+        "Player stats"
+      ],
       "role": "Design & engineering",
       "stack": "Next.js, React, TypeScript, Tailwind CSS, Firebase",
       "year": "2026",
       "links": [
-        { "label": "Visit the-offseason.vercel.app", "href": "https://the-offseason.vercel.app/", "primary": true },
-        { "label": "Case study", "href": "#" }
-      ]
+        {
+          "label": "Visit the-offseason.vercel.app",
+          "href": "https://the-offseason.vercel.app/",
+          "primary": true
+        },
+        {
+          "label": "Case study",
+          "href": "#"
+        }
+      ],
+      "media": {
+        "demo": "/projects/offseason-demo",
+        "url": "the-offseason.vercel.app",
+        "stills": [
+          {
+            "src": "/projects/offseason-hero.jpg",
+            "label": "Landing",
+            "alt": "The Offseason landing page: Your league. Your rules. Your stats."
+          },
+          {
+            "src": "/projects/offseason-standings.jpg",
+            "label": "Standings",
+            "alt": "Live standings table for a sample basketball league"
+          },
+          {
+            "src": "/projects/offseason-bracket.jpg",
+            "label": "Bracket",
+            "alt": "Playoff bracket seeded from the regular season"
+          }
+        ]
+      }
     },
     {
       "title": "QuantEdge",
       "art": "chart",
       "status": "In development",
       "summary": "Fundamentals charting for retail investors — compare valuation, revenue and earnings across companies, with correlation and insider-trading views.",
-      "tags": ["Custom charts", "Company pages", "Correlation", "Insider trades"],
+      "tags": [
+        "Custom charts",
+        "Company pages",
+        "Correlation",
+        "Insider trades"
+      ],
       "role": "Full-stack, built with a collaborator",
       "stack": "React, TypeScript, D3, Java, Spring Boot, Firebase",
       "year": "2025 — now",
       "links": [
-        { "label": "Visit quantedge-ui.vercel.app", "href": "https://quantedge-ui.vercel.app/", "primary": true }
-      ]
+        {
+          "label": "Visit quantedge-ui.vercel.app",
+          "href": "https://quantedge-ui.vercel.app/",
+          "primary": true
+        }
+      ],
+      "media": {
+        "demo": "/projects/quantedge-demo",
+        "url": "quantedge-ui.vercel.app/correlation",
+        "stills": [
+          {
+            "src": "/projects/quantedge-correlation.jpg",
+            "label": "Correlation",
+            "alt": "Correlation matrix of daily returns for seven large-cap stocks"
+          }
+        ]
+      }
     }
   ]
 }

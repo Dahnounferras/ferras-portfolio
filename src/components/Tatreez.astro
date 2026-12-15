@@ -1,0 +1,70 @@
+---
+// A tatreez (cross-stitch) motif. With `stitch`, the X's sew themselves in from the
+// centre outwards the first time the motif scrolls into view.
+import { motifs, stitches, type MotifName } from '../lib/tatreez';
+
+interface Props {
+  motif?: MotifName;
+  /** px per stitch */
+  size?: number;
+  stitch?: boolean;
+  class?: string;
+  label?: string;
+}
+const { motif = 'star', size = 4, stitch = false, class: cls, label } = Astro.props;
+const { cells, w, h } = stitches(motifs[motif]);
+const cx = (w - 1) / 2;
+const cy = (h - 1) / 2;
+const maxD = Math.hypot(cx, cy) || 1;
+---
+
+<svg
+  class:list={['tatreez', cls]}
+  viewBox={`0 0 ${w} ${h}`}
+  width={w * size}
+  height={h * size}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  data-reveal={stitch ? '' : undefined}
+>
+  {
+    cells.map(({ x, y }) => (
+      <path
+        d={`M${x + 0.18} ${y + 0.18}L${x + 0.82} ${y + 0.82}M${x + 0.82} ${y + 0.18}L${x + 0.18} ${y + 0.82}`}
+        style={stitch ? `--d:${((Math.hypot(x - cx, y - cy) / maxD) * 0.9).toFixed(2)}s` : undefined}
+      />
+    ))
+  }
+</svg>
+
+<script>
+  import { reveal } from '../lib/reveal';
+  reveal();
+</script>
+
+<style>
+  .tatreez {
+    flex: none;
+    overflow: visible;
+  }
+  path {
+    stroke: var(--stitch, var(--tatreez));
+    stroke-width: 0.2;
+    stroke-linecap: round;
+    fill: none;
+  }
+  [data-reveal] path {
+    opacity: 0;
+    transform: scale(0.4);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 0.25s ease var(--d),
+      transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d);
+  }
+  [data-reveal].in path {
+    opacity: 1;
+    transform: none;
+  }
+</style>

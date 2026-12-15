@@ -1,0 +1,126 @@
+---
+// An oversized keffiyeh weave you can "read": hover or tap a band (or its button)
+// to isolate it and see what it stands for.
+import Keffiyeh from './Keffiyeh.astro';
+
+interface Props {
+  parts: { key: string; name: string; meaning: string }[];
+}
+const { parts } = Astro.props;
+---
+
+<div class="reader" data-reader data-active={parts[0].key}>
+  <Keffiyeh height={150} class="big" />
+  <div class="legend">
+    <div class="keys mono" role="tablist" aria-label="Parts of the keffiyeh">
+      {
+        parts.map((p, i) => (
+          <button type="button" role="tab" data-key={p.key} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`kr-${p.key}`}>
+            <span class="swatch" data-swatch={p.key} />
+            {p.name}
+          </button>
+        ))
+      }
+    </div>
+    {
+      parts.map((p, i) => (
+        <p class="meaning" id={`kr-${p.key}`} role="tabpanel" data-meaning={p.key} hidden={i !== 0}>
+          {p.meaning}
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-reader]').forEach((root) => {
+    const set = (key: string) => {
+      root.dataset.active = key;
+      root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === key)));
+      root.querySelectorAll<HTMLElement>('[data-meaning]').forEach((m) => (m.hidden = m.dataset.meaning !== key));
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach((b) => {
+      b.addEventListener('click', () => set(b.dataset.key!));
+      b.addEventListener('pointerenter', () => set(b.dataset.key!));
+    });
+    root.querySelectorAll<SVGGElement>('[data-part]').forEach((g) => {
+      g.addEventListener('pointerenter', () => set(g.dataset.part!));
+      g.addEventListener('click', () => set(g.dataset.part!));
+    });
+  });
+</script>
+
+<style>
+  .reader {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .reader :global(.big) {
+    margin: 0 calc(var(--gutter) * -1);
+  }
+  .reader :global([data-part]) {
+    cursor: pointer;
+  }
+  .reader[data-active='net'] :global([data-part]:not([data-part='net'])),
+  .reader[data-active='olive'] :global([data-part]:not([data-part='olive'])),
+  .reader[data-active='lines'] :global([data-part]:not([data-part='lines'])) {
+    opacity: 0.12;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 20px 72px;
+    align-items: start;
+  }
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .keys button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 16px;
+    color: var(--ink-soft);
+    background: none;
+    border: 1px solid var(--rule-strong);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .keys button[aria-selected='true'] {
+    color: var(--ink);
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+  .swatch {
+    width: 14px;
+    height: 10px;
+    background: var(--weave);
+  }
+  [data-swatch='olive'] {
+    background: var(--olive);
+    border-radius: 0 70% 0 70%;
+  }
+  [data-swatch='net'] {
+    background: none;
+    border: 1px solid var(--weave);
+    transform: rotate(45deg) scale(0.8);
+    width: 10px;
+  }
+  [data-swatch='lines'] {
+    height: 3px;
+    box-shadow: 0 5px 0 var(--weave);
+    transform: translateY(-2px);
+  }
+  .meaning {
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.45;
+    font-family: var(--serif);
+    text-wrap: pretty;
+    max-width: 34ch;
+  }
+</style>

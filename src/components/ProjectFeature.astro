@@ -11,6 +11,11 @@ interface Props {
     stack: string;
     year: string;
     links: { label: string; href: string; primary?: boolean }[];
+    media?: {
+      demo: string; // path without extension: .webm/.mp4/-poster.jpg
+      url: string; // shown in the fake address bar
+      stills: { src: string; label: string; alt: string }[];
+    };
   };
 }
 const { index, project: p } = Astro.props;
@@ -18,7 +23,41 @@ const links = p.links.filter((l) => l.href !== '#');
 ---
 
 <article class="feature">
-  <!-- Abstract art — swap for a screenshot when the app has one -->
+  {p.media ? (
+  <div class:list={['visual', 'has-media', `art-${p.art}`]} data-demo>
+    <div class="window">
+      <div class="chrome" aria-hidden="true">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="url mono">{p.media.url}</span>
+      </div>
+      <div class="screen">
+        <video
+          class="pane active"
+          data-pane="0"
+          muted
+          loop
+          playsinline
+          preload="none"
+          poster={`${p.media.demo}-poster.jpg`}
+          aria-label={`Screen recording of ${p.title}`}
+        >
+          <source src={`${p.media.demo}.webm`} type="video/webm" />
+          <source src={`${p.media.demo}.mp4`} type="video/mp4" />
+        </video>
+        {p.media.stills.map((s, i) => (
+          <img class="pane" data-pane={i + 1} src={s.src} alt={s.alt} loading="lazy" decoding="async" width="1600" height="1000" />
+        ))}
+        <button class="playpause mono" type="button" data-playpause aria-label="Pause demo">❚❚</button>
+      </div>
+    </div>
+    <div class="switcher mono" role="tablist" aria-label={`${p.title} views`}>
+      <button type="button" role="tab" aria-selected="true" data-show="0"><span class="rec"></span>Demo</button>
+      {p.media.stills.map((s, i) => (
+        <button type="button" role="tab" aria-selected="false" data-show={i + 1}>{s.label}</button>
+      ))}
+    </div>
+  </div>
+  ) : (
   <div class:list={['visual', `art-${p.art}`]} aria-hidden="true">
     {
       p.art === 'chart' ? (
@@ -38,6 +77,7 @@ const links = p.links.filter((l) => l.href !== '#');
       )
     }
   </div>
+  )}
   <div class="body">
     <div class="top">
       <p class="mono muted status"><span class="dot pulse"></span>Project {String(index).padStart(2, '0')} · {p.status}</p>
@@ -64,6 +104,46 @@ const links = p.links.filter((l) => l.href !== '#');
   </div>
 </article>
 
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((root) => {
+    const video = root.querySelector('video')!;
+    const panes = root.querySelectorAll<HTMLElement>('.pane');
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-show]');
+    const pp = root.querySelector<HTMLButtonElement>('[data-playpause]')!;
+    let userPaused = reduce.matches;
+    let current = 0;
+
+    const sync = () => {
+      const playing = !video.paused;
+      pp.textContent = playing ? '❚❚' : '▶';
+      pp.setAttribute('aria-label', playing ? 'Pause demo' : 'Play demo');
+      pp.hidden = current !== 0;
+    };
+    const play = () => { if (!userPaused && current === 0) video.play().catch(() => {}); };
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+
+    new IntersectionObserver(([e]) => (e.isIntersecting ? play() : video.pause()), { threshold: 0.35 }).observe(root);
+
+    pp.addEventListener('click', () => {
+      userPaused = !video.paused;
+      userPaused ? video.pause() : video.play();
+    });
+
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        current = Number(t.dataset.show);
+        panes.forEach((p) => p.classList.toggle('active', Number(p.dataset.pane) === current));
+        tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+        current === 0 ? play() : video.pause();
+        sync();
+      }),
+    );
+    sync();
+  });
+</script>
+
 <style>
   .feature {
     display: flex;
@@ -80,6 +160,130 @@ const links = p.links.filter((l) => l.href !== '#');
   }
   .visual.art-chart {
     background: var(--plum);
+  }
+
+  /* ---- live demo ---- */
+  .visual.has-media {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: clamp(16px, 2.4vw, 28px) clamp(16px, 2.4vw, 28px) 18px;
+  }
+  .window {
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0d0f14;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 48px -20px rgba(0, 0, 0, 0.6);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .feature:hover .window {
+    transform: translateY(-3px);
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: #171a21;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .lights {
+    display: flex;
+    gap: 6px;
+  }
+  .lights i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a3f4a;
+  }
+  .url {
+    text-transform: none;
+    letter-spacing: 0;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10.5px;
+    color: #8a93a3;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: #0d0f14;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+  }
+  .pane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .pane.active {
+    opacity: 1;
+  }
+  .playpause {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(13, 15, 20, 0.7);
+    color: #fff;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .screen:hover .playpause,
+  .playpause:focus-visible {
+    opacity: 1;
+  }
+  .switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .switcher button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .switcher button:hover {
+    color: var(--ink);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .switcher button[aria-selected='true'] {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .rec {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .window, .pane { transition: none; }
   }
   svg.chart {
     width: 100%;

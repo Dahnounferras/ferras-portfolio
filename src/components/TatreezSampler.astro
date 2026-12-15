@@ -1,0 +1,281 @@
+---
+// Stitch-your-own tatreez. A 15×15 cloth; every stitch is mirrored eight ways
+// (both axes and both diagonals), the way traditional motifs are built.
+// Click/drag to stitch, or use arrow keys + space.
+import { motifs } from '../lib/tatreez';
+
+const N = 15;
+const threads = [
+  { name: 'Red', value: '#d0413d' },
+  { name: 'Olive', value: '#9aa86a' },
+  { name: 'Ochre', value: '#d9a441' },
+  { name: 'Cream', value: '#ece6d6' },
+];
+// Starting pattern: the eight-pointed star, centred.
+const star = motifs.star;
+const off = (N - star.length) / 2;
+const seed: string[] = [];
+star.forEach((row, y) => [...row].forEach((c, x) => c === 'x' && seed.push(`${x + off},${y + off}`)));
+const cells = Array.from({ length: N * N }, (_, i) => ({ x: i % N, y: Math.floor(i / N) }));
+---
+
+<div class="sampler" data-sampler data-n={N} data-seed={seed.join(' ')}>
+  <div class="cloth">
+    <svg
+      viewBox={`-0.5 -0.5 ${N + 1} ${N + 1}`}
+      tabindex="0"
+      role="application"
+      aria-label="Tatreez stitching grid. Arrow keys move, space stitches."
+      aria-describedby="sampler-count"
+    >
+      <defs>
+        <pattern id="aida" width="1" height="1" patternUnits="userSpaceOnUse" x="0" y="0">
+          <circle cx="0" cy="0" r="0.07" fill="rgba(255,255,255,.14)" />
+        </pattern>
+      </defs>
+      <rect x="-0.5" y="-0.5" width={N + 1} height={N + 1} fill="url(#aida)" />
+      <path class="axis" d={`M${N / 2} 0V${N}M0 ${N / 2}H${N}M0 0L${N} ${N}M${N} 0L0 ${N}`} />
+      <g class="stitches">
+        {
+          cells.map(({ x, y }) => (
+            <path data-c={`${x},${y}`} d={`M${x + 0.15} ${y + 0.15}L${x + 0.85} ${y + 0.85}M${x + 0.85} ${y + 0.15}L${x + 0.15} ${y + 0.85}`} />
+          ))
+        }
+      </g>
+      <rect class="cursor" width="1" height="1" x="7" y="7" />
+    </svg>
+  </div>
+
+  <div class="tools">
+    <div class="group">
+      <p class="mono muted">Thread</p>
+      <div class="threads" role="radiogroup" aria-label="Thread colour">
+        {
+          threads.map((t, i) => (
+            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} aria-label={t.name} data-thread={t.value} style={`--t:${t.value}`} />
+          ))
+        }
+      </div>
+    </div>
+    <div class="group actions">
+      <button type="button" class="btn" data-act="star">Star</button>
+      <button type="button" class="btn" data-act="surprise">Surprise me</button>
+      <button type="button" class="btn" data-act="clear">Clear</button>
+    </div>
+    <p class="mono muted" id="sampler-count" aria-live="polite"><span data-count>0</span> stitches</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sampler]').forEach((root) => {
+    const N = Number(root.dataset.n);
+    const svg = root.querySelector('svg')!;
+    const cursor = root.querySelector<SVGRectElement>('.cursor')!;
+    const count = root.querySelector('[data-count]')!;
+    const byKey = new Map<string, SVGPathElement>();
+    root.querySelectorAll<SVGPathElement>('[data-c]').forEach((p) => byKey.set(p.dataset.c!, p));
+    let thread = root.querySelector<HTMLElement>('[data-thread]')!.dataset.thread!;
+    let cur = { x: 7, y: 7 };
+
+    const mirrors = (x: number, y: number) => {
+      const m = N - 1;
+      const pts = [
+        [x, y], [m - x, y], [x, m - y], [m - x, m - y],
+        [y, x], [m - y, x], [y, m - x], [m - y, m - x],
+      ];
+      return [...new Set(pts.map(([a, b]) => `${a},${b}`))];
+    };
+    const isOn = (x: number, y: number) => byKey.get(`${x},${y}`)!.classList.contains('on');
+    const set = (x: number, y: number, on: boolean, color = thread, delay = 0) => {
+      mirrors(x, y).forEach((k) => {
+        const p = byKey.get(k)!;
+        p.style.setProperty('--c', color);
+        p.style.transitionDelay = `${delay}s`;
+        p.classList.toggle('on', on);
+      });
+    };
+    const tally = () => (count.textContent = String(root.querySelectorAll('.stitches .on').length));
+    const clear = () => byKey.forEach((p) => p.classList.remove('on'));
+    const loadSeed = () => {
+      clear();
+      const c = (N - 1) / 2;
+      (root.dataset.seed || '').split(' ').forEach((k) => {
+        const [x, y] = k.split(',').map(Number);
+        set(x, y, true, thread, Math.hypot(x - c, y - c) * 0.06);
+      });
+      tally();
+    };
+
+    // pointer: click or drag to stitch; dragging keeps the mode of the first cell
+    let painting: boolean | null = null;
+    const cellAt = (e: PointerEvent) => {
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+      const x = Math.floor(pt.x), y = Math.floor(pt.y);
+      return x >= 0 && y >= 0 && x < N && y < N ? { x, y } : null;
+    };
+    svg.addEventListener('pointerdown', (e) => {
+      const c = cellAt(e);
+      if (!c) return;
+      svg.setPointerCapture(e.pointerId);
+      painting = !isOn(c.x, c.y);
+      set(c.x, c.y, painting);
+      cur = c;
+      tally();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      const c = cellAt(e);
+      if (!c) return;
+      cursor.setAttribute('x', String(c.x));
+      cursor.setAttribute('y', String(c.y));
+      if (painting !== null && isOn(c.x, c.y) !== painting) {
+        set(c.x, c.y, painting);
+        tally();
+      }
+    });
+    addEventListener('pointerup', () => (painting = null));
+
+    // keyboard
+    svg.addEventListener('keydown', (e) => {
+      const d: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (d[e.key]) {
+        cur = { x: Math.min(N - 1, Math.max(0, cur.x + d[e.key][0])), y: Math.min(N - 1, Math.max(0, cur.y + d[e.key][1])) };
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        set(cur.x, cur.y, !isOn(cur.x, cur.y));
+        tally();
+      } else return;
+      e.preventDefault();
+      cursor.setAttribute('x', String(cur.x));
+      cursor.setAttribute('y', String(cur.y));
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-thread]').forEach((b) =>
+      b.addEventListener('click', () => {
+        thread = b.dataset.thread!;
+        root.querySelectorAll('[data-thread]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      }),
+    );
+    root.querySelector('[data-act="clear"]')!.addEventListener('click', () => { clear(); tally(); });
+    root.querySelector('[data-act="star"]')!.addEventListener('click', loadSeed);
+    root.querySelector('[data-act="surprise"]')!.addEventListener('click', () => {
+      clear();
+      const palette = [...root.querySelectorAll<HTMLElement>('[data-thread]')].map((b) => b.dataset.thread!);
+      const c = (N - 1) / 2;
+      // fill one eighth of the cloth at random; mirroring does the rest
+      for (let y = 0; y <= c; y++)
+        for (let x = y; x <= c; x++)
+          if (Math.random() < 0.32) set(x, y, true, palette[(x + y) % 2 ? 0 : Math.floor(Math.random() * palette.length)], Math.hypot(x - c, y - c) * 0.05);
+      tally();
+    });
+
+    // stitch the star in once the cloth is on screen
+    new IntersectionObserver(([e], io) => {
+      if (e.isIntersecting) { loadSeed(); io.disconnect(); }
+    }, { threshold: 0.4 }).observe(svg);
+  });
+</script>
+
+<style>
+  .sampler {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(220px, 1fr);
+    gap: 32px 56px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .sampler {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cloth {
+    background: #14171c;
+    border: 1px solid var(--rule);
+    padding: 4%;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: crosshair;
+    outline: none;
+  }
+  svg:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 6px;
+  }
+  .axis {
+    stroke: rgba(255, 255, 255, 0.05);
+    stroke-width: 0.04;
+    fill: none;
+  }
+  .stitches path {
+    stroke: var(--c, var(--tatreez));
+    stroke-width: 0.22;
+    stroke-linecap: round;
+    fill: none;
+    opacity: 0;
+    transform: scale(0.3);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 0.18s ease,
+      transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .stitches path.on {
+    opacity: 1;
+    transform: none;
+  }
+  .cursor {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 0.05;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  svg:hover .cursor,
+  svg:focus-visible .cursor {
+    opacity: 1;
+  }
+  .tools {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .threads {
+    display: flex;
+    gap: 10px;
+  }
+  .threads button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: radial-gradient(circle, var(--t) 0 55%, transparent 56%);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .threads button[aria-checked='true'] {
+    border-color: var(--t);
+  }
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .actions .btn {
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .actions .btn:hover {
+    border-color: var(--ink);
+  }
+</style>

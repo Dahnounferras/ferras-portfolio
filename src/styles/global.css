@@ -19,6 +19,13 @@
   /* Safelight accent — swap here to restyle everything */
   --accent: #e8553f;
 
+  /* Palestine — olive grove, tatreez thread, keffiyeh weave */
+  --olive: #9aa86a;
+  --olive-deep: #2b3222;
+  --olive-line: #6f7d4a;
+  --tatreez: #d0413d;
+  --weave: #c9cdd3;
+
   /* The Offseason panel */
   --teal: #12302e;
   --teal-line: #5e8f89;
@@ -203,4 +210,12 @@ dd {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Motifs stitch / draw themselves in when scrolled into view (see lib/reveal) */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

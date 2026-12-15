@@ -7,6 +7,7 @@ import ProjectFeature from '../components/ProjectFeature.astro';
 import UnexposedSlot from '../components/UnexposedSlot.astro';
 import ContactSheet from '../components/ContactSheet.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
+import Keffiyeh from '../components/Keffiyeh.astro';
 import { site } from '../data/site';
 import work from '../data/roles.json';
 import projectData from '../data/projects.json';
@@ -25,7 +26,7 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
     <div class="intro">
       <p class="mono muted">Portfolio — Vol. 01 / {new Date().getFullYear()}</p>
       <h1 class="display name">{site.name}<span class="accent">.</span></h1>
-      <p class="hello">{site.intro}</p>
+      <p class="hello">{site.intro} <a class="more" href="/about">More about me&nbsp;→</a></p>
       <dl class="facts">
         {site.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
       </dl>
@@ -44,7 +45,9 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
     </figure>
   </section>
 
-  <section id="work" class="section">
+  <Keffiyeh class="weave" height={40} />
+
+  <section id="work" class="section first">
     <SectionHeader index="01 / Work" title={`${work.company},`} em={`${work.since} — now.`} lede={work.blurb} />
     <Timeline roles={work.roles} />
   </section>
@@ -86,7 +89,7 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
 
   <section id="contact" class="section contact">
     <p class="mono accent">04 / Contact</p>
-    <h2 class="display hello-big">Say hello<em class="accent">.</em></h2>
+    <h2 class="display hello-big">Say hello<em class="accent">.</em> <span class="marhaba" lang="ar" dir="rtl">مرحبا</span></h2>
     <div class="reach">
       <a class="email" href={site.email.startsWith('[') ? '#contact' : `mailto:${site.email}`}>{site.email}</a>
       <nav aria-label="Elsewhere" class="elsewhere">
@@ -169,6 +172,27 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
     letter-spacing: 0.08em;
   }
 
+  .weave {
+    margin: 0 calc(var(--gutter) * -1);
+  }
+  .section.first {
+    border-top: 0;
+  }
+  .more {
+    white-space: nowrap;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--olive);
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .marhaba {
+    display: inline-block;
+    font-family: var(--serif);
+    font-size: 0.42em;
+    color: var(--olive);
+    vertical-align: 0.6em;
+  }
   .section {
     display: flex;
     flex-direction: column;

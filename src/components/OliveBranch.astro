@@ -1,0 +1,116 @@
+---
+// An olive branch that draws itself in when scrolled into view.
+// Leaves are placed along the stem's curve, so tweak `leaves` / `olives` freely.
+interface Props {
+  width?: number;
+  class?: string;
+  leaves?: number;
+  olives?: number[]; // positions along the stem, 0–1
+}
+const { width = 260, class: cls, leaves = 9, olives = [0.38, 0.62, 0.8] } = Astro.props;
+
+// Stem: cubic bezier
+const P = [
+  [8, 104],
+  [70, 98],
+  [150, 70],
+  [252, 16],
+];
+const at = (t: number) => {
+  const u = 1 - t;
+  const b = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+  return [0, 1].map((i) => b.reduce((s, k, j) => s + k * P[j][i], 0));
+};
+const tangent = (t: number) => {
+  const [a, b] = [at(Math.max(t - 0.01, 0)), at(Math.min(t + 0.01, 1))];
+  return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+};
+const stem = `M${P[0]}C${P[1]} ${P[2]} ${P[3]}`;
+
+const leafList = Array.from({ length: leaves }, (_, i) => {
+  const t = 0.12 + (i / (leaves - 1)) * 0.86;
+  const [x, y] = at(t);
+  const side = i % 2 ? 1 : -1;
+  const len = 34 - i * 1.4;
+  return { x, y, rot: tangent(t) + side * 38, len, delay: 0.25 + t * 1.1 };
+});
+// the tip leaf
+const [tx, ty] = at(1);
+leafList.push({ x: tx, y: ty, rot: tangent(1), len: 26, delay: 1.45 });
+
+const oliveList = olives.map((t, i) => {
+  const [x, y] = at(t);
+  const side = i % 2 ? -1 : 1;
+  return { x: x + side * 3, y: y + 11, delay: 1 + t * 0.8 };
+});
+---
+
+<svg class:list={['olive', cls]} viewBox="0 0 270 124" width={width} height={(width * 124) / 270} aria-hidden="true" data-reveal>
+  <path class="stem" d={stem} pathLength="1" />
+  {
+    leafList.map((l) => (
+      <g transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.rot.toFixed(1)})`}>
+        <g class="leaf" style={`--d:${l.delay.toFixed(2)}s`}>
+          <path d={`M0 0C${l.len * 0.25} ${-l.len * 0.22} ${l.len * 0.75} ${-l.len * 0.22} ${l.len} 0C${l.len * 0.75} ${l.len * 0.22} ${l.len * 0.25} ${l.len * 0.22} 0 0Z`} />
+          <path class="rib" d={`M2 0L${l.len - 4} 0`} />
+        </g>
+      </g>
+    ))
+  }
+  {
+    oliveList.map((o) => (
+      <g transform={`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})`}>
+        <ellipse class="fruit" rx="4.6" ry="6.2" style={`--d:${o.delay.toFixed(2)}s`} />
+      </g>
+    ))
+  }
+</svg>
+
+<script>
+  import { reveal } from '../lib/reveal';
+  reveal();
+</script>
+
+<style>
+  .olive {
+    overflow: visible;
+  }
+  .stem {
+    fill: none;
+    stroke: var(--olive-line);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .leaf path {
+    fill: var(--olive);
+  }
+  .leaf .rib {
+    fill: none;
+    stroke: var(--olive-deep);
+    stroke-width: 0.9;
+    opacity: 0.7;
+  }
+  .fruit {
+    fill: var(--olive-line);
+  }
+  .leaf,
+  .fruit {
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d);
+  }
+  .fruit {
+    transform-origin: center top;
+  }
+  .in .stem {
+    stroke-dashoffset: 0;
+  }
+  .in .leaf,
+  .in .fruit {
+    transform: none;
+  }
+</style>

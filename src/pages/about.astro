@@ -1,0 +1,217 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import OliveBranch from '../components/OliveBranch.astro';
+import KeffiyehReader from '../components/KeffiyehReader.astro';
+import TatreezSampler from '../components/TatreezSampler.astro';
+import Tatreez from '../components/Tatreez.astro';
+import Keffiyeh from '../components/Keffiyeh.astro';
+import PhotoFrame from '../components/PhotoFrame.astro';
+import { about, type Block } from '../data/about';
+import { site } from '../data/site';
+import { getDigitalPhotos } from '../lib/photos';
+
+// Drafts are visible while developing, never in a production build.
+const show = (b: Block) => !b.draft || import.meta.env.DEV;
+const intro = about.intro.filter(show);
+const things = about.things.filter(show);
+const photos = (await getDigitalPhotos()).slice(3, 6);
+---
+
+<Base title={`About — ${site.name}`} description="Palestinian American software engineer and photographer." current="about">
+  <section class="hero">
+    <div class="copy">
+      <SectionHeader index="00 / About" title={about.title} em={about.em} level="h1" />
+      <div class="intro">
+        {intro.map((b, i) => <p class:list={[i === 0 ? 'first' : 'lede', { draft: b.draft }]}>{b.text}</p>)}
+      </div>
+    </div>
+    <div class="branch">
+      <OliveBranch width={460} />
+      <p class="mono muted caption">Zaytoun — olive. Fig. 00</p>
+    </div>
+  </section>
+
+  <Keffiyeh height={40} class="weave" />
+
+  <section class="section">
+    <SectionHeader index="Keffiyeh" title="Read the" em="keffiyeh." lede={about.keffiyeh.lede} />
+    <KeffiyehReader parts={about.keffiyeh.parts} />
+    {show(about.keffiyeh.note) && <p class:list={['lede', { draft: about.keffiyeh.note.draft }]}>{about.keffiyeh.note.text}</p>}
+  </section>
+
+  <section class="section">
+    <SectionHeader index="Tatreez" title="Stitch by" em="stitch." lede={about.tatreez.lede} />
+    <p class="try mono"><Tatreez motif="diamond" size={3} />{about.tatreez.try}</p>
+    <TatreezSampler />
+  </section>
+
+  <section class="section">
+    <SectionHeader index="Off the clock" title="The rest" em="of me." />
+    <dl class="things">
+      {
+        things.map((t) => (
+          <div class:list={{ draft: t.draft }}>
+            <dt class="mono muted">
+              <Tatreez motif="cypress" size={2} />
+              {t.label}
+            </dt>
+            <dd>{t.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {
+    photos.length > 0 && (
+      <section class="section">
+        <SectionHeader index="Through the lens" title="How I" em="see things." lede="A few frames from the archive." />
+        <div class="photos">
+          {photos.map((p) => <PhotoFrame photo={p} ratio="4 / 5" />)}
+        </div>
+        <a class="btn btn--line archive" href="/photography">Enter the archive <span aria-hidden="true">→</span></a>
+      </section>
+    )
+  }
+
+  <section class="section outro">
+    <Tatreez motif="star" size={9} stitch label="Tatreez star" />
+    <h2 class="display">Ahlan wa sahlan<em class="accent">.</em></h2>
+    <p class="lede">Welcome — come say hello.</p>
+    <a class="btn btn--solid" href="/#contact">Get in touch <span aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 48px 72px;
+    align-items: center;
+    padding: clamp(56px, 8vw, 96px) 0 clamp(64px, 8vw, 104px);
+  }
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .copy :global(.head) {
+    grid-template-columns: 1fr;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .first {
+    max-width: 30ch;
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .branch {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .branch :global(svg) {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+  }
+  .caption {
+    font-size: 11px;
+  }
+  .weave {
+    margin: 0 calc(var(--gutter) * -1);
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 5vw, 64px);
+    padding: var(--section-y) 0;
+    border-top: 1px solid var(--rule);
+  }
+  .weave + .section {
+    border-top: 0;
+  }
+  .try {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: -24px;
+    color: var(--ink-soft);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 13px;
+  }
+
+  .things {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 0 48px;
+    margin: 0;
+  }
+  .things div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px 0 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .things dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    --stitch: var(--olive);
+  }
+  .things dd {
+    font-family: var(--serif);
+    font-size: clamp(22px, 2vw, 28px);
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+  }
+  .archive {
+    align-self: flex-start;
+  }
+  .outro {
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+  }
+  .outro h2 {
+    font-size: clamp(56px, 9vw, 128px);
+  }
+
+  /* Drafts (dev only) */
+  .draft {
+    outline: 1px dashed var(--olive);
+    outline-offset: 8px;
+    position: relative;
+    opacity: 0.75;
+  }
+  .draft::after {
+    content: 'draft — edit src/data/about.ts';
+    position: absolute;
+    top: -22px;
+    right: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+</style>

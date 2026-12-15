@@ -7,7 +7,7 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'photography';
+  current?: 'home' | 'photography' | 'about';
 }
 const { title = site.title, description = site.description, current } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);

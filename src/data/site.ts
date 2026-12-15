@@ -10,6 +10,7 @@ export const site = {
     "I'm a software engineer at Bandwidth. Off the clock, I'm usually behind a camera — digital most days, film when the light is worth waiting for.",
   facts: [
     { label: 'Currently', value: 'Software Engineer II' },
+    { label: 'Roots', value: 'Palestinian American' },
     { label: 'Stack', value: 'Java / Spring Boot' },
     { label: 'Shooting', value: 'Digital & 35mm film' },
   ],

@@ -8,11 +8,12 @@ interface Props {
 }
 const { index, title, em, lede, level = 'h2' } = Astro.props;
 const Heading = level;
+import Tatreez from './Tatreez.astro';
 ---
 
 <div class="head">
   <div class="stack">
-    <p class="mono accent">{index}</p>
+    <p class="mono accent index"><Tatreez motif="diamond" size={3} stitch />{index}</p>
     <Heading class="display title">{title}<br /><em>{em}</em></Heading>
   </div>
   {lede && <p class="lede">{lede}</p>}
@@ -29,6 +30,11 @@ const Heading = level;
     display: flex;
     flex-direction: column;
     gap: 20px;
+  }
+  .index {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
   .title {
     font-size: clamp(52px, 7vw, 96px);
