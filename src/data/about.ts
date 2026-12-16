@@ -11,7 +11,7 @@ export interface Block {
 }
 
 export const about = {
-  title: 'From two places,',
+  title: 'Raleigh and Aboud,',
   em: 'at home in both.',
 
   intro: [

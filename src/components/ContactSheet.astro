@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import Sprockets from './Sprockets.astro';
 import type { FilmRoll } from '../lib/photos';
 
 interface Props {
@@ -12,16 +11,13 @@ interface Props {
 }
 const { roll, limit, layout = 'sheet' } = Astro.props;
 const frames = limit ? roll.frames.slice(0, limit) : roll.frames;
-const meta = [roll.stock, roll.camera, roll.date].filter(Boolean).join(' · ');
 ---
 
 <article class:list={['roll', layout]}>
   <header class="mono">
     <span>Film — {roll.title}</span>
-    <span class="muted">{meta}</span>
   </header>
   <div class="film">
-    <Sprockets />
     <div class="frames" style={`--n: ${frames.length}`}>
       {
         frames.map((f) => (
@@ -33,14 +29,11 @@ const meta = [roll.stock, roll.camera, roll.date].filter(Boolean).join(' · ');
               sizes={layout === 'strip' ? '(min-width: 1280px) 240px, 20vw' : '(min-width: 1280px) 300px, (min-width: 640px) 45vw, 100vw'}
               loading="lazy"
             />
-            <figcaption class="mono accent">▸ {f.number}</figcaption>
           </figure>
         ))
       }
     </div>
-    <Sprockets />
   </div>
-  {roll.notes && layout === 'sheet' && <p class="mono muted notes">{roll.notes}</p>}
 </article>
 
 <style>
@@ -56,17 +49,9 @@ const meta = [roll.stock, roll.camera, roll.date].filter(Boolean).join(' · ');
     gap: 8px 24px;
     font-size: 11px;
   }
-  .film {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px 0;
-    background: var(--strip);
-  }
   .frames {
     display: grid;
     gap: 10px;
-    padding: 0 10px;
   }
   .roll.sheet .frames {
     grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
@@ -92,9 +77,6 @@ const meta = [roll.stock, roll.camera, roll.date].filter(Boolean).join(' · ');
     aspect-ratio: 3 / 2;
     object-fit: cover;
     background: var(--surface);
-  }
-  figcaption {
-    font-size: 11px;
   }
   .notes {
     font-size: 11px;

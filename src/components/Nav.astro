@@ -12,8 +12,8 @@ const links = [
 ];
 ---
 
-<header class="nav wrap">
-  <div class="bar">
+<header class="nav" data-nav>
+  <div class="bar wrap">
     <a class="logo" href="/">Ferras<span class="accent">.</span></a>
     <nav aria-label="Primary">
       {
@@ -32,15 +32,75 @@ const links = [
   </div>
 </header>
 
+<script>
+  // Hide the menu while scrolling down, bring it back on any scroll up. At the top
+  // of the page it sits exactly as before; once scrolled it gets a soft backdrop.
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  let last = scrollY;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const y = Math.max(scrollY, 0);
+    const delta = y - last;
+    nav.classList.toggle('scrolled', y > 8);
+    if (y < 120) nav.classList.remove('hidden');
+    else if (delta > 6) nav.classList.add('hidden');
+    else if (delta < -6) nav.classList.remove('hidden');
+    if (Math.abs(delta) > 6 || y < 120) last = y;
+  }
+  addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  update();
+</script>
+
 <style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    transition:
+      transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 0.2s;
+  }
+  .nav.scrolled {
+    background: rgba(27, 33, 22, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav.hidden {
+    transform: translateY(-100%);
+  }
+  /* Keyboard users tabbing into the menu always see it. */
+  .nav.hidden:focus-within {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav {
+      transition: none;
+    }
+  }
   .bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 4px 32px;
-    padding: 28px 0 20px;
+    padding-block: 28px 20px;
     border-bottom: 1px solid var(--rule);
+    transition: padding 0.2s;
+  }
+  .scrolled .bar {
+    padding-block: 10px;
+    border-bottom-color: transparent;
   }
   .logo {
     display: inline-flex;
@@ -64,6 +124,34 @@ const links = [
   }
   .n {
     color: var(--muted);
+  }
+  /* Phones, once scrolled: one compact row; the links scroll sideways if needed. */
+  @media (max-width: 639px) {
+    .scrolled .bar {
+      flex-wrap: nowrap;
+      gap: 16px;
+      padding-block: 4px;
+    }
+    .scrolled .logo {
+      font-size: 24px;
+      flex: none;
+    }
+    .scrolled nav {
+      flex-wrap: nowrap;
+      gap: 0 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 85%, transparent);
+    }
+    .scrolled nav::-webkit-scrollbar {
+      display: none;
+    }
+    .scrolled nav a {
+      white-space: nowrap;
+    }
+    .scrolled .n {
+      display: none;
+    }
   }
   [aria-current='page'],
   [aria-current='page'] .n {

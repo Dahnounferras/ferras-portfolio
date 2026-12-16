@@ -4,18 +4,32 @@
 // middle of the screen. Stops live in data/journey.ts.
 import { Image } from 'astro:assets';
 import Tatreez from './Tatreez.astro';
-import { journey } from '../data/journey';
+import { journey, type Photo } from '../data/journey';
 import { site } from '../data/site';
-import work from '../data/roles.json';
-import projectData from '../data/projects.json';
 import type { Camera } from '../lib/globe';
 
 const coord = ([lon, lat]: [number, number]) =>
   `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 
-const current = work.roles.find((r) => !r.end) ?? work.roles[work.roles.length - 1];
-const raleigh = journey.find((s) => s.id === 'raleigh')!;
+// Photo layout for a card. Every photo is cropped to one shared shape so edges line
+// up: a wide lead photo across the card with up to three squares beneath it, or,
+// when there's no wide photo to lead with, one even row (2x2 for four).
+const isWide = (ph: Photo) => ph.src.width / ph.src.height > 1.2;
+function frameLayout(photos: Photo[]) {
+  const shown = photos.slice(0, 4);
+  if (shown.length >= 3 && isWide(shown[0])) {
+    const tiles = shown.slice(1);
+    return { lead: shown[0], tiles, ratio: '1 / 1', cols: tiles.length };
+  }
+  return {
+    lead: undefined,
+    tiles: shown,
+    ratio: shown.every(isWide) ? '3 / 2' : '4 / 5',
+    cols: shown.length === 4 ? 2 : shown.length,
+  };
+}
+
 
 // Group stops into trips, for "2 of 5" counters.
 const groupInfo = (i: number) => {
@@ -25,9 +39,9 @@ const groupInfo = (i: number) => {
   return `${members.indexOf(journey[i]) + 1} of ${members.length}`;
 };
 
-// One camera per card: the overture, every stop, then "now".
-const cameras: (Camera & { place: string; coord: string; ar?: string })[] = [
-  { at: [-22, 30], zoom: 1, place: 'Raleigh — Aboud', coord: 'Two places', ar: 'عابود' },
+// One camera per card: the overture, then every stop.
+const cameras: (Camera & { place: string; coord: string })[] = [
+  { at: [-22, 30], zoom: 1, place: 'Raleigh — Aboud', coord: '' },
   ...journey.map((s) => ({
     at: s.at,
     view: s.view,
@@ -38,9 +52,7 @@ const cameras: (Camera & { place: string; coord: string; ar?: string })[] = [
     label: s.place,
     place: `${s.place}, ${s.region}`,
     coord: coord(s.at),
-    ar: s.ar,
   })),
-  { at: [-40, 28], zoom: 1.05, place: `${raleigh.place}, ${raleigh.region}`, coord: 'Now' },
 ];
 const total = cameras.length;
 ---
@@ -54,7 +66,6 @@ const total = cameras.length;
     </div>
     <div class="caption" aria-live="polite">
       <span class="mono place" data-hud-place>{cameras[0].place}</span>
-      <span class="ar" lang="ar" data-hud-ar>{cameras[0].ar}</span>
     </div>
     <nav class="rail" aria-label="Journey chapters">
       {
@@ -69,13 +80,12 @@ const total = cameras.length;
 
   <ol class="steps">
     <li class="step overture" data-step="0">
-      <p class="mono muted">Portfolio — Vol. 01 / {new Date().getFullYear()}</p>
       <h1 class="display name">{site.name}<span class="accent">.</span></h1>
       <p class="hello">{site.intro} <a class="more" href="/about">More about me&nbsp;→</a></p>
       <p class="two mono">
         <span>Raleigh, NC</span>
         <span class="thread" aria-hidden="true"></span>
-        <span>Aboud, Palestine <span lang="ar" class="ar-inline">عابود</span></span>
+        <span>Aboud, Palestine</span>
       </p>
       <dl class="facts">
         {site.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
@@ -89,14 +99,12 @@ const total = cameras.length;
     {
       journey.map((s, k) => {
         const i = k + 1;
-        const frames = (s.photos?.length ?? 0) + (s.slots ?? 0);
         const g = groupInfo(k);
         return (
           <li class:list={['step', { roots: s.roots, sub: g && !g.startsWith('1 ') }]} data-step={i} id={`stop-${i}`}>
             <p class="mono accent kicker">
               <Tatreez motif={s.roots ? 'star' : 'diamond'} size={s.roots ? 2 : 3} stitch />
-              {pad(i)} / {s.kicker}
-              {g && <span class="muted">· {g}</span>}
+              {pad(i)}
             </p>
             <h2 class="display title">
               {s.title}
@@ -109,54 +117,45 @@ const total = cameras.length;
             </h2>
             <p class="mono muted where">
               {s.place}, {s.region} · {coord(s.at)}
-              {s.ar && <span lang="ar" class="ar-inline">{s.ar}</span>}
             </p>
             {s.body.map((p) => <p class="body">{p}</p>)}
-            {frames > 0 && (
-              <div class="frames">
-                {s.photos?.map((ph, n) => (
-                  <figure class="frame">
-                    <Image src={ph.src} alt={ph.alt} widths={[240, 480]} sizes="240px" />
-                    <figcaption class="mono muted">Fr. {pad(n + 1)}{ph.caption && ` — ${ph.caption}`}</figcaption>
-                  </figure>
-                ))}
-                {Array.from({ length: s.slots ?? 0 }, (_, n) => (
-                  <figure class="frame empty" aria-hidden="true">
-                    <div class="blank"><span class="display">Unexposed.</span></div>
-                    <figcaption class="mono muted">Fr. {pad((s.photos?.length ?? 0) + n + 1)}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
+            {(() => {
+              const { lead, tiles, ratio, cols } = frameLayout(s.photos ?? []);
+              return (
+                (lead || tiles.length > 0) && (
+                  <div class="frames">
+                    {lead && (
+                      <Image
+                        class="lead"
+                        src={lead.src}
+                        alt={lead.alt}
+                        widths={[480, 960]}
+                        sizes="(max-width: 899px) 92vw, 480px"
+                        style={lead.focus ? `object-position: ${lead.focus}` : undefined}
+                      />
+                    )}
+                    {tiles.length > 0 && (
+                      <div class="tiles" style={`--cols: ${cols}; --ratio: ${ratio}`}>
+                        {tiles.map((ph) => (
+                          <Image
+                            src={ph.src}
+                            alt={ph.alt}
+                            widths={[240, 480]}
+                            sizes={cols === 1 ? '480px' : '240px'}
+                            style={ph.focus ? `object-position: ${ph.focus}` : undefined}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              );
+            })()}
           </li>
         );
       })
     }
 
-    <li class="step now" data-step={total - 1}>
-      <p class="mono accent kicker"><Tatreez motif="diamond" size={3} stitch />{pad(total - 1)} / Now</p>
-      <h2 class="display title">Back home,<br /><em>still building.</em></h2>
-      <p class="mono muted where">{raleigh.place}, {raleigh.region} · {coord(raleigh.at)}</p>
-      <p class="body">
-        {current.title} at {work.company}, where I started as an intern in {work.since}. Off the clock, I'm
-        building side projects and shooting film.
-      </p>
-      <ul class="now-list">
-        <li>
-          <a href="#work"><span class="mono muted">Work</span><span>{current.title}, {work.company}</span><span class="mono accent">→</span></a>
-        </li>
-        {
-          projectData.projects.map((p) => (
-            <li>
-              <a href="#projects"><span class="mono muted">Project</span><span>{p.title}</span><span class="mono muted st"><span class="dot pulse" />{p.status}</span></a>
-            </li>
-          ))
-        }
-        <li>
-          <a href="/photography"><span class="mono muted">Photos</span><span>Digital and 35mm film</span><span class="mono accent">→</span></a>
-        </li>
-      </ul>
-    </li>
   </ol>
 </section>
 
@@ -164,7 +163,7 @@ const total = cameras.length;
   import { createGlobe, type Camera } from '../lib/globe';
 
   const root = document.querySelector<HTMLElement>('[data-journey]')!;
-  const cameras = JSON.parse(root.dataset.cameras!) as (Camera & { place: string; coord: string; ar?: string })[];
+  const cameras = JSON.parse(root.dataset.cameras!) as (Camera & { place: string; coord: string })[];
   const canvas = root.querySelector('canvas')!;
   const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
   const rail = [...root.querySelectorAll<HTMLButtonElement>('[data-goto]')];
@@ -172,7 +171,6 @@ const total = cameras.length;
     n: root.querySelector('[data-hud-n]')!,
     coord: root.querySelector('[data-hud-coord]')!,
     place: root.querySelector('[data-hud-place]')!,
-    ar: root.querySelector('[data-hud-ar]')!,
   };
 
   const globe = createGlobe(canvas, cameras);
@@ -190,7 +188,6 @@ const total = cameras.length;
     hud.n.textContent = String(i).padStart(2, '0');
     hud.coord.textContent = c.coord;
     hud.place.textContent = c.place;
-    hud.ar.textContent = c.ar ?? '';
     globe.flyTo(i);
   }
 
@@ -273,18 +270,6 @@ const total = cameras.length;
   }
   .place {
     color: var(--ink-soft);
-  }
-  .ar,
-  .ar-inline {
-    font-family: var(--serif);
-    font-size: 20px;
-    color: var(--olive);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .ar-inline {
-    font-size: 17px;
-    margin-left: 10px;
   }
   .rail {
     position: absolute;
@@ -385,10 +370,7 @@ const total = cameras.length;
     font-size: 11px;
     color: var(--ink-soft);
   }
-  .two .ar-inline {
-    margin-left: 6px;
-  }
-  /* A running stitch between the two places */
+  /* A running stitch from Raleigh to Aboud */
   .thread {
     flex: 1;
     max-width: 120px;
@@ -443,74 +425,31 @@ const total = cameras.length;
     color: var(--olive);
   }
 
-  /* Photo frames: real ones, and empty "unexposed" ones waiting for a picture.
-     Photos keep their own shape (no cropping anyone out); empty frames are 4:5. */
+  /* Photo frames: one lead photo, then an even row of tiles, all cropped to shape */
   .frames {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
-    align-items: start;
-    gap: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     max-width: 480px;
     margin-top: 8px;
   }
-  .frame {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .frame :global(img),
-  .blank {
+  .frames :global(img) {
+    display: block;
     width: 100%;
     height: auto;
+    object-fit: cover;
     background: var(--surface);
   }
-  .blank {
-    aspect-ratio: 4 / 5;
+  .frames :global(img.lead) {
+    aspect-ratio: 3 / 2;
+  }
+  .tiles {
     display: grid;
-    place-items: center;
-    background: none;
-    border: 1px dashed var(--rule-strong);
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 10px;
   }
-  .blank span {
-    font-style: italic;
-    font-size: 20px;
-    color: var(--muted);
-  }
-  .frame figcaption {
-    font-size: 10px;
-    letter-spacing: 0.08em;
-  }
-
-  /* Now */
-  .now-list {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
-    border-top: 1px solid var(--rule);
-    max-width: 520px;
-  }
-  .now-list a {
-    display: grid;
-    grid-template-columns: 76px 1fr auto;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    border-bottom: 1px solid var(--rule);
-    font-size: 16px;
-  }
-  .now-list .mono {
-    font-size: 11px;
-  }
-  .st {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
+  .tiles :global(img) {
+    aspect-ratio: var(--ratio);
   }
 
   /* Phones and narrow tablets: the globe pins to the top half, cards scroll below */

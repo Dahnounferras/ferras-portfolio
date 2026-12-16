@@ -7,7 +7,7 @@ export const site = {
   description:
     'Software engineer at Bandwidth. Off the clock, usually behind a camera — digital and 35mm film.',
   intro:
-    "I'm a software engineer at Bandwidth. Off the clock, I'm usually behind a camera — digital most days, film when the light is worth waiting for.",
+    'Building things with code, capturing things through a lens, and finding new perspectives along the way. Palestinian American, Raleigh-raised, and a software engineer at Bandwidth.',
   facts: [
     { label: 'Currently', value: 'Software Engineer II' },
     { label: 'Roots', value: 'Palestinian American' },
@@ -25,6 +25,5 @@ export const site = {
   gear: [
     { label: 'Digital', value: 'Sony a6000' },
     { label: 'Film', value: 'Canon EOS Rebel G' },
-    { label: 'Edit', value: 'Darktable' },
   ],
 };

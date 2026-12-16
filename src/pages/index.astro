@@ -10,10 +10,12 @@ import PhotoFrame from '../components/PhotoFrame.astro';
 import { site } from '../data/site';
 import work from '../data/roles.json';
 import projectData from '../data/projects.json';
-import { getDigitalPhotos, getFilmRolls } from '../lib/photos';
+import { getDigitalPhotos, getFilmRolls, isWide } from '../lib/photos';
 
-const digital = (await getDigitalPhotos()).slice(0, 3);
-const roll = getFilmRolls()[0];
+// Previews keep to one shape each so nothing is cropped: vertical digital, horizontal film.
+const digital = (await getDigitalPhotos()).filter((p) => !isWide(p.image)).slice(0, 3);
+const firstRoll = getFilmRolls()[0];
+const roll = firstRoll && { ...firstRoll, frames: firstRoll.frames.filter((f) => isWide(f.image)) };
 const projects = projectData.projects;
 const emptySlots = Math.max(projectData.slots - projects.length, 0);
 const slotLines = ['Next side project — loading.', 'Still in the canister.', 'Waiting on the right light.'];
@@ -23,7 +25,7 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
   <JourneyHero />
 
   <section id="work" class="section">
-    <SectionHeader index="01 / Work" title={`${work.company},`} em={`${work.since} — now.`} lede={work.blurb} />
+    <SectionHeader index="01 / Work" title={`${work.company},`} em={`${work.since} — now.`} />
     <Timeline roles={work.roles} />
   </section>
 
@@ -32,7 +34,6 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
       index="02 / Projects"
       title="Side projects,"
       em="still developing."
-      lede="Things I build on my own time."
     />
     <div class="projects">
       {projects.map((p, i) => <ProjectFeature index={i + 1} project={p} />)}
@@ -53,11 +54,10 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
       index="03 / Photography"
       title="Light,"
       em="two ways."
-      lede="Digital for the everyday. 35mm film for the frames worth waiting on — developed and scanned at home."
     />
     {roll && <ContactSheet roll={roll} limit={5} layout="strip" />}
     <div class="digital">
-      {digital.map((p) => <PhotoFrame photo={p} ratio="4 / 5" />)}
+      {digital.map((p) => <PhotoFrame photo={p} ratio="2 / 3" />)}
     </div>
     <a class="btn btn--line archive" href="/photography">Enter the archive <span aria-hidden="true">→</span></a>
   </section>

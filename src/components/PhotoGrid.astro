@@ -1,0 +1,98 @@
+---
+// An even grid of photos that all share one shape: vertical (2:3) or horizontal
+// (3:2). Photos are sorted into these upstream, so nothing gets cropped except the
+// odd square frame.
+import { Image } from 'astro:assets';
+
+interface Props {
+  label: string;
+  shape: 'tall' | 'wide';
+  photos: { image: ImageMetadata; alt: string }[];
+}
+const { label, shape, photos } = Astro.props;
+---
+
+{
+  photos.length > 0 && (
+    <div class:list={['set', shape]}>
+      <p class="mono muted head">
+        {label}
+      </p>
+      <div class="grid">
+        {photos.map((p) => (
+          <Image
+            src={p.image}
+            alt={p.alt}
+            widths={shape === 'tall' ? [300, 600, 900] : [400, 800, 1200]}
+            sizes={
+              shape === 'tall'
+                ? '(min-width: 1000px) 25vw, (min-width: 640px) 33vw, 50vw'
+                : '(min-width: 1000px) 33vw, (min-width: 560px) 50vw, 100vw'
+            }
+            loading="lazy"
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .set {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 11px;
+  }
+  .grid {
+    display: grid;
+    gap: 12px;
+  }
+  .grid :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    background: var(--surface);
+  }
+  .tall .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tall .grid :global(img) {
+    aspect-ratio: 2 / 3;
+  }
+  .wide .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wide .grid :global(img) {
+    aspect-ratio: 3 / 2;
+  }
+  @media (max-width: 999px) {
+    .tall .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .wide .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 639px) {
+    .grid {
+      gap: 8px;
+    }
+    .tall .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 559px) {
+    .wide .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

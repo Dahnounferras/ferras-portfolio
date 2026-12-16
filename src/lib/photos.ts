@@ -180,3 +180,6 @@ export function captionFor(p: DigitalPhoto) {
     .filter(Boolean)
     .join(' · ');
 }
+
+/** Wide (horizontal) frames, squares included; everything else is vertical. */
+export const isWide = (img: ImageMetadata) => img.width >= img.height;

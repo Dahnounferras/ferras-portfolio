@@ -10,7 +10,6 @@
 import type { ImageMetadata } from 'astro';
 import aboud from '../assets/aboud.jpg';
 import raleighKid from '../assets/raleigh-kid.jpg';
-import teton from '../assets/portrait.jpg';
 import palestineRoadside from '../assets/journey/palestine-roadside.jpg';
 import palestineOliveHills from '../assets/journey/palestine-olive-hills.jpg';
 import raleighPortrait from '../assets/journey/raleigh-portrait.jpg';
@@ -23,54 +22,39 @@ import colorado01 from '../assets/journey/colorado-01.jpg';
 import colorado02 from '../assets/journey/colorado-02.jpg';
 import colorado03 from '../assets/journey/colorado-03.jpg';
 import colorado04 from '../assets/journey/colorado-04.jpg';
-import colorado05 from '../assets/journey/colorado-05.jpg';
 import utah01 from '../assets/journey/utah-01.jpg';
-import utah02 from '../assets/journey/utah-02.jpg';
 import utah03 from '../assets/journey/utah-03.jpg';
 import utah04 from '../assets/journey/utah-04.jpg';
-import utah05 from '../assets/journey/utah-05.jpg';
 import utah06 from '../assets/journey/utah-06.jpg';
 import seattle01 from '../assets/journey/seattle-01.jpg';
-import seattle02 from '../assets/journey/seattle-02.jpg';
 import seattle03 from '../assets/journey/seattle-03.jpg';
 import seattle04 from '../assets/journey/seattle-04.jpg';
 import seattle05 from '../assets/journey/seattle-05.jpg';
-import montana01 from '../assets/journey/montana-01.jpg';
 import montana02 from '../assets/journey/montana-02.jpg';
 import montana03 from '../assets/journey/montana-03.jpg';
-import montana04 from '../assets/journey/montana-04.jpg';
 import montana05 from '../assets/journey/montana-05.jpg';
 import montana06 from '../assets/journey/montana-06.jpg';
-import wyoming01 from '../assets/journey/wyoming-01.jpg';
-import wyoming02 from '../assets/journey/wyoming-02.jpg';
 import wyoming03 from '../assets/journey/wyoming-03.jpg';
 import wyoming04 from '../assets/journey/wyoming-04.jpg';
-import wyoming05 from '../assets/journey/wyoming-05.jpg';
 import wyoming06 from '../assets/journey/wyoming-06.jpg';
 import wyoming07 from '../assets/journey/wyoming-07.jpg';
 import wyoming08 from '../assets/journey/wyoming-08.jpg';
 import wyoming09 from '../assets/journey/wyoming-09.jpg';
-import idaho01 from '../assets/journey/idaho-01.jpg';
 import dc01 from '../assets/journey/dc-01.jpg';
 import dc02 from '../assets/journey/dc-02.jpg';
-import spain01 from '../assets/journey/spain-01.jpg';
 import spain02 from '../assets/journey/spain-02.jpg';
 import spain03 from '../assets/journey/spain-03.jpg';
 import spain04 from '../assets/journey/spain-04.jpg';
-import umrah01 from '../assets/journey/umrah-01.jpg';
 import umrah02 from '../assets/journey/umrah-02.jpg';
-import umrah03 from '../assets/journey/umrah-03.jpg';
-import umrah04 from '../assets/journey/umrah-04.jpg';
-import umrah05 from '../assets/journey/umrah-05.jpg';
 import umrah06 from '../assets/journey/umrah-06.jpg';
-import umrah07 from '../assets/journey/umrah-07.jpg';
-import umrah08 from '../assets/journey/umrah-08.jpg';
 import umrah09 from '../assets/journey/umrah-09.jpg';
 
 export interface Photo {
   src: ImageMetadata;
   alt: string;
   caption?: string;
+  /** Where the crop centres (CSS object-position), e.g. 'top' or '50% 30%'. */
+  focus?: string;
 }
 
 export interface Stop {
@@ -78,7 +62,6 @@ export interface Stop {
   place: string;
   region: string;
   /** Arabic name, shown beside the place */
-  ar?: string;
   at: [number, number];
   /** camera centre, when it should frame a region rather than sit on the pin */
   view?: [number, number];
@@ -133,7 +116,6 @@ export const journey: Stop[] = [
     id: 'palestine',
     place: 'Aboud',
     region: 'Palestine',
-    ar: 'عابود',
     at: [35.07, 32.03],
     view: [35.05, 31.42],
     zoom: 24,
@@ -218,13 +200,13 @@ export const journey: Stop[] = [
     state: '08',
     photos: [
       {
-        src: colorado01,
-        alt: 'A selfie with three friends on a red dirt trail at sunset, mountains and a valley behind them',
+        src: colorado04,
+        alt: 'A hiker with a backpack and camera looking out over a mountain town in a green valley',
         caption: 'Colorado, 2024',
       },
       {
-        src: colorado02,
-        alt: 'Jagged snow-streaked peaks under heavy clouds',
+        src: colorado01,
+        alt: 'A selfie with three friends on a red dirt trail at sunset, mountains and a valley behind them',
         caption: 'Colorado, 2024',
       },
       {
@@ -233,14 +215,9 @@ export const journey: Stop[] = [
         caption: 'Colorado, 2024',
       },
       {
-        src: colorado04,
-        alt: 'A hiker with a backpack and camera looking out over a mountain town in a green valley',
+        src: colorado02,
+        alt: 'Jagged snow-streaked peaks under heavy clouds',
         caption: 'Colorado, 2024',
-      },
-      {
-        src: colorado05,
-        alt: 'A Box Canon sign on a rocky outcrop below a forested peak and storm clouds',
-        caption: 'Box Canon, Colorado',
       },
     ],
     slots: 0,
@@ -259,13 +236,8 @@ export const journey: Stop[] = [
     state: '49',
     photos: [
       {
-        src: utah01,
-        alt: 'A hiker in a North Face cap photographing a wide desert plain from a red rock ledge',
-        caption: 'Utah, 2024',
-      },
-      {
-        src: utah02,
-        alt: 'A friend walking across a parking lot toward a canyon overlook under towering clouds, camera in hand',
+        src: utah04,
+        alt: 'People sitting along a canyon rim watching the sun set through dark clouds',
         caption: 'Utah, 2024',
       },
       {
@@ -274,13 +246,8 @@ export const journey: Stop[] = [
         caption: 'Utah, 2024',
       },
       {
-        src: utah04,
-        alt: 'People sitting along a canyon rim watching the sun set through dark clouds',
-        caption: 'Utah, 2024',
-      },
-      {
-        src: utah05,
-        alt: 'A hiker in a maroon shirt standing on slickrock above a vast canyon',
+        src: utah01,
+        alt: 'A hiker in a North Face cap photographing a wide desert plain from a red rock ledge',
         caption: 'Utah, 2024',
       },
       {
@@ -304,29 +271,25 @@ export const journey: Stop[] = [
     state: '53',
     photos: [
       {
-        src: seattle01,
-        alt: 'Four friends silhouetted on a beach at dusk, watching the waves beside a dark headland',
-        caption: 'Washington coast',
-      },
-      {
-        src: seattle02,
-        alt: 'A hiker in a hood and blue jacket with eyes closed on a rocky ridge at sunrise, mountains behind',
-        caption: 'Washington',
-      },
-      {
         src: seattle03,
         alt: 'Friends sitting by the big windows of a ferry, open water and a distant shoreline outside',
         caption: 'Ferry, Washington',
       },
       {
-        src: seattle04,
-        alt: 'A hiker in a white cap standing on a ridge above a green alpine valley and a forested peak',
-        caption: 'Washington',
-      },
-      {
         src: seattle05,
         alt: 'Four friends standing by an open car in a parking lot, a snow-covered mountain in the clouds behind',
         caption: 'Washington',
+      },
+      {
+        src: seattle04,
+        alt: 'A hiker in a white cap standing on a ridge above a green alpine valley and a forested peak',
+        caption: 'Washington',
+        focus: '22% 50%',
+      },
+      {
+        src: seattle01,
+        alt: 'Four friends silhouetted on a beach at dusk, watching the waves beside a dark headland',
+        caption: 'Washington coast',
       },
     ],
     slots: 0,
@@ -344,19 +307,15 @@ export const journey: Stop[] = [
     state: '56',
     photos: [
       {
-        src: teton,
-        alt: 'Portrait of Ferras at Grand Teton',
-        caption: 'Grand Teton, Wyoming',
-      },
-      {
-        src: wyoming01,
-        alt: 'An old wooden barn in a field at dawn, jagged peaks silhouetted behind',
+        src: wyoming09,
+        alt: 'The Tetons glowing at sunrise above trees and their reflection in a calm river',
         caption: 'Wyoming',
       },
       {
-        src: wyoming02,
-        alt: 'A friend photographing another in a green field at dusk, the Tetons behind',
+        src: wyoming04,
+        alt: 'A portrait in golden light beside a still river, the Tetons reflected in the water',
         caption: 'Wyoming',
+        focus: '28% 50%',
       },
       {
         src: wyoming03,
@@ -364,29 +323,9 @@ export const journey: Stop[] = [
         caption: 'Wyoming',
       },
       {
-        src: wyoming04,
-        alt: 'A portrait in golden light beside a still river, the Tetons reflected in the water',
-        caption: 'Wyoming',
-      },
-      {
-        src: wyoming05,
-        alt: 'The Teton range reflected in a dark, still river just after sunset',
-        caption: 'Wyoming',
-      },
-      {
         src: wyoming06,
         alt: 'Bison grazing in a wide sagebrush meadow below a dark pine forest',
         caption: 'Yellowstone, Wyoming',
-      },
-      {
-        src: wyoming09,
-        alt: 'The Tetons glowing at sunrise above trees and their reflection in a calm river',
-        caption: 'Wyoming',
-      },
-      {
-        src: idaho01,
-        alt: 'Three friends walking across a black volcanic cinder field toward distant hills',
-        caption: 'Wyoming',
       },
     ],
     slots: 0,
@@ -404,23 +343,8 @@ export const journey: Stop[] = [
     state: '30',
     photos: [
       {
-        src: montana01,
-        alt: 'A quiet road running toward a lone mountain under a deep blue sky',
-        caption: 'Montana',
-      },
-      {
         src: montana02,
         alt: 'A long mountain lake at dusk with a small island, framed by steep ridges and dark pines',
-        caption: 'Montana',
-      },
-      {
-        src: montana03,
-        alt: 'A friend photographing a snow-streaked peak at dusk while others walk a wet trail',
-        caption: 'Montana',
-      },
-      {
-        src: montana04,
-        alt: 'A turquoise lake below a long ridge, with pale peaks behind and green brush in front',
         caption: 'Montana',
       },
       {
@@ -431,6 +355,11 @@ export const journey: Stop[] = [
       {
         src: montana06,
         alt: 'Two friends resting on a warm sandstone slab above a valley with two lakes far below',
+        caption: 'Montana',
+      },
+      {
+        src: montana03,
+        alt: 'A friend photographing a snow-streaked peak at dusk while others walk a wet trail',
         caption: 'Montana',
       },
     ],
@@ -498,11 +427,6 @@ export const journey: Stop[] = [
     country: '724',
     photos: [
       {
-        src: spain01,
-        alt: 'Sun breaking through clouds over flowering shrubs and green leaves',
-        caption: 'Las Palmas, Spain',
-      },
-      {
         src: spain02,
         alt: 'Rolling sand dunes under a low sun, a town on the horizon',
         caption: 'Las Palmas, Spain',
@@ -524,7 +448,6 @@ export const journey: Stop[] = [
     id: 'umrah',
     place: 'Makkah & Madinah',
     region: 'Saudi Arabia',
-    ar: 'مكة والمدينة',
     at: [39.83, 21.42],
     view: [39.7, 22.95],
     zoom: 5.5,
@@ -537,49 +460,19 @@ export const journey: Stop[] = [
     country: '682',
     photos: [
       {
-        src: umrah01,
-        alt: 'A crowded plaza in front of the Prophet’s Mosque, its minarets rising behind',
-        caption: 'Madinah',
-      },
-      {
-        src: umrah02,
-        alt: 'The Prophet’s Mosque courtyard at dusk, white domes and a minaret under a pink sky',
-        caption: 'Madinah',
-      },
-      {
-        src: umrah03,
-        alt: 'Ferras reflected in a patterned window, white domes of the mosque behind',
-        caption: 'Madinah',
-      },
-      {
-        src: umrah04,
-        alt: 'A tall minaret and a row of domes against an evening sky',
-        caption: 'Madinah',
-      },
-      {
-        src: umrah05,
-        alt: 'People sitting on carpets inside the Prophet’s Mosque, between striped arches',
-        caption: 'Madinah',
-      },
-      {
         src: umrah06,
         alt: 'The Kaaba from below, the clock tower and a minaret behind it',
         caption: 'Makkah',
       },
       {
-        src: umrah07,
-        alt: 'Pilgrims walking past a white-domed mosque on a sunny street',
-        caption: 'Saudi Arabia',
-      },
-      {
-        src: umrah08,
-        alt: 'Two friends looking out of a dark window at a brightly lit view',
-        caption: 'Saudi Arabia',
-      },
-      {
         src: umrah09,
         alt: 'Ferras in white ihram at night, pilgrims around him',
         caption: 'Makkah',
+      },
+      {
+        src: umrah02,
+        alt: 'The Prophet’s Mosque courtyard at dusk, white domes and a minaret under a pink sky',
+        caption: 'Madinah',
       },
     ],
     slots: 0,

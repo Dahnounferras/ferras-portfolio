@@ -264,7 +264,7 @@ export function createGlobe(canvas: HTMLCanvasElement, cameras: Camera[], onArri
 
     // Route: a running stitch. Legs already travelled are faint; the one just flown
     // is drawn in as the camera moves. The overture shows only the first leg —
-    // Aboud to Raleigh, the two places.
+    // Aboud to Raleigh.
     const pos = stops.indexOf(active);
     const lastLeg = active === 0 ? 0 : pos < 0 ? legs.length : pos;
     ctx.lineCap = 'round';

@@ -1,25 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
-import PhotoFrame from '../components/PhotoFrame.astro';
-import ContactSheet from '../components/ContactSheet.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
 import { site } from '../data/site';
-import { getDigitalPhotos, getFilmRolls } from '../lib/photos';
+import { getDigitalPhotos, getFilmRolls, isWide } from '../lib/photos';
 
 const digital = await getDigitalPhotos();
 const rolls = getFilmRolls();
-const filmCount = rolls.reduce((n, r) => n + r.frames.length, 0);
-const pad = (n: number) => String(n).padStart(2, '0');
+
+// Every photo sorted by shape, so each grid is one even size. Film is merged across
+// rolls, newest roll first.
+const digitalShots = digital.map((p) => ({ image: p.image, alt: [p.title, p.place].filter(Boolean).join(', ') }));
+const filmShots = [...rolls]
+  .reverse()
+  .flatMap((r) => r.frames.map((f) => ({ image: f.image, alt: `${r.title}, frame ${f.number}` })));
+const split = (shots: { image: ImageMetadata; alt: string }[]) => ({
+  tall: shots.filter((s) => !isWide(s.image)),
+  wide: shots.filter((s) => isWide(s.image)),
+});
+const digitalSets = split(digitalShots);
+const filmSets = split(filmShots);
 const tabs = [
-  { id: 'all', label: 'All', count: digital.length + filmCount },
-  { id: 'digital', label: 'Digital', count: digital.length },
-  { id: 'film', label: 'Film', count: filmCount },
+  { id: 'all', label: 'All' },
+  { id: 'digital', label: 'Digital' },
+  { id: 'film', label: 'Film' },
 ];
 ---
 
 <Base
   current="photography"
   title="Photographs — Ferras"
-  description="Digital and 35mm film photographs by Ferras. Film developed and scanned at home."
+  description="Digital and 35mm film photographs by Ferras."
 >
   <section class="hero">
     <div class="stack">
@@ -28,7 +38,7 @@ const tabs = [
     </div>
     <div class="stack">
       <p class="lede">
-        Digital, mostly on a Sony a6000. Film on 35mm with a Canon EOS Rebel G — developed in my kitchen and camera-scanned, dust and all.
+        Digital, mostly on a Sony a6000. Film on 35mm with a Canon EOS Rebel G.
       </p>
       <dl class="facts">
         {site.gear.map((g) => <div><dt>{g.label}</dt><dd>{g.value}</dd></div>)}
@@ -41,7 +51,6 @@ const tabs = [
       tabs.map((t, i) => (
         <button type="button" class="tab mono" data-filter={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
           {t.label}
-          <span>{pad(t.count)}</span>
         </button>
       ))
     }
@@ -52,11 +61,9 @@ const tabs = [
       <section class="group" data-kind="digital" aria-labelledby="digital-h">
         <div class="group-head">
           <h2 id="digital-h" class="display">Digital</h2>
-          <p class="mono muted">{pad(digital.length)} frames · newest first</p>
         </div>
-        <div class="masonry">
-          {digital.map((p) => <PhotoFrame photo={p} sizes="(min-width: 1280px) 400px, (min-width: 700px) 45vw, 100vw" />)}
-        </div>
+        <PhotoGrid label="Vertical" shape="tall" photos={digitalSets.tall} />
+        <PhotoGrid label="Horizontal" shape="wide" photos={digitalSets.wide} />
       </section>
     )
   }
@@ -66,11 +73,9 @@ const tabs = [
       <section class="group" data-kind="film" aria-labelledby="film-h">
         <div class="group-head">
           <h2 id="film-h" class="display">Film</h2>
-          <p class="mono muted">35mm · C-41 · home-developed</p>
         </div>
-        <div class="rolls">
-          {[...rolls].reverse().map((r) => <ContactSheet roll={r} />)}
-        </div>
+        <PhotoGrid label="Vertical" shape="tall" photos={filmSets.tall} />
+        <PhotoGrid label="Horizontal" shape="wide" photos={filmSets.wide} />
       </section>
     )
   }
@@ -177,18 +182,5 @@ const tabs = [
   }
   .group-head p {
     font-size: 11px;
-  }
-  .masonry {
-    columns: 3 300px;
-    column-gap: 20px;
-  }
-  .masonry > :global(*) {
-    break-inside: avoid;
-    margin-bottom: 28px;
-  }
-  .rolls {
-    display: flex;
-    flex-direction: column;
-    gap: 56px;
   }
 </style>
