@@ -35,6 +35,37 @@ import seattle02 from '../assets/journey/seattle-02.jpg';
 import seattle03 from '../assets/journey/seattle-03.jpg';
 import seattle04 from '../assets/journey/seattle-04.jpg';
 import seattle05 from '../assets/journey/seattle-05.jpg';
+import montana01 from '../assets/journey/montana-01.jpg';
+import montana02 from '../assets/journey/montana-02.jpg';
+import montana03 from '../assets/journey/montana-03.jpg';
+import montana04 from '../assets/journey/montana-04.jpg';
+import montana05 from '../assets/journey/montana-05.jpg';
+import montana06 from '../assets/journey/montana-06.jpg';
+import wyoming01 from '../assets/journey/wyoming-01.jpg';
+import wyoming02 from '../assets/journey/wyoming-02.jpg';
+import wyoming03 from '../assets/journey/wyoming-03.jpg';
+import wyoming04 from '../assets/journey/wyoming-04.jpg';
+import wyoming05 from '../assets/journey/wyoming-05.jpg';
+import wyoming06 from '../assets/journey/wyoming-06.jpg';
+import wyoming07 from '../assets/journey/wyoming-07.jpg';
+import wyoming08 from '../assets/journey/wyoming-08.jpg';
+import wyoming09 from '../assets/journey/wyoming-09.jpg';
+import idaho01 from '../assets/journey/idaho-01.jpg';
+import dc01 from '../assets/journey/dc-01.jpg';
+import dc02 from '../assets/journey/dc-02.jpg';
+import spain01 from '../assets/journey/spain-01.jpg';
+import spain02 from '../assets/journey/spain-02.jpg';
+import spain03 from '../assets/journey/spain-03.jpg';
+import spain04 from '../assets/journey/spain-04.jpg';
+import umrah01 from '../assets/journey/umrah-01.jpg';
+import umrah02 from '../assets/journey/umrah-02.jpg';
+import umrah03 from '../assets/journey/umrah-03.jpg';
+import umrah04 from '../assets/journey/umrah-04.jpg';
+import umrah05 from '../assets/journey/umrah-05.jpg';
+import umrah06 from '../assets/journey/umrah-06.jpg';
+import umrah07 from '../assets/journey/umrah-07.jpg';
+import umrah08 from '../assets/journey/umrah-08.jpg';
+import umrah09 from '../assets/journey/umrah-09.jpg';
 
 export interface Photo {
   src: ImageMetadata;
@@ -302,17 +333,63 @@ export const journey: Stop[] = [
   },
   {
     id: 'wyoming',
-    place: 'Grand Teton',
-    region: 'Wyoming',
+    place: 'Wyoming',
+    region: 'United States',
     at: [-110.8, 43.74],
     zoom: 5,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Grand Teton.',
+    title: 'Wyoming.',
     body: [],
     state: '56',
-    photos: [{ src: teton, alt: 'Portrait of Ferras at Grand Teton', caption: 'Grand Teton, 2026' }],
-    slots: 1,
+    photos: [
+      {
+        src: teton,
+        alt: 'Portrait of Ferras at Grand Teton',
+        caption: 'Grand Teton, Wyoming',
+      },
+      {
+        src: wyoming01,
+        alt: 'An old wooden barn in a field at dawn, jagged peaks silhouetted behind',
+        caption: 'Wyoming',
+      },
+      {
+        src: wyoming02,
+        alt: 'A friend photographing another in a green field at dusk, the Tetons behind',
+        caption: 'Wyoming',
+      },
+      {
+        src: wyoming03,
+        alt: 'A smiling selfie in a grassy field, a friend on his phone and the Tetons behind',
+        caption: 'Wyoming',
+      },
+      {
+        src: wyoming04,
+        alt: 'A portrait in golden light beside a still river, the Tetons reflected in the water',
+        caption: 'Wyoming',
+      },
+      {
+        src: wyoming05,
+        alt: 'The Teton range reflected in a dark, still river just after sunset',
+        caption: 'Wyoming',
+      },
+      {
+        src: wyoming06,
+        alt: 'Bison grazing in a wide sagebrush meadow below a dark pine forest',
+        caption: 'Yellowstone, Wyoming',
+      },
+      {
+        src: wyoming09,
+        alt: 'The Tetons glowing at sunrise above trees and their reflection in a calm river',
+        caption: 'Wyoming',
+      },
+      {
+        src: idaho01,
+        alt: 'Three friends walking across a black volcanic cinder field toward distant hills',
+        caption: 'Wyoming',
+      },
+    ],
+    slots: 0,
   },
   {
     id: 'montana',
@@ -325,7 +402,39 @@ export const journey: Stop[] = [
     title: 'Montana.',
     body: [],
     state: '30',
-    slots: 2,
+    photos: [
+      {
+        src: montana01,
+        alt: 'A quiet road running toward a lone mountain under a deep blue sky',
+        caption: 'Montana',
+      },
+      {
+        src: montana02,
+        alt: 'A long mountain lake at dusk with a small island, framed by steep ridges and dark pines',
+        caption: 'Montana',
+      },
+      {
+        src: montana03,
+        alt: 'A friend photographing a snow-streaked peak at dusk while others walk a wet trail',
+        caption: 'Montana',
+      },
+      {
+        src: montana04,
+        alt: 'A turquoise lake below a long ridge, with pale peaks behind and green brush in front',
+        caption: 'Montana',
+      },
+      {
+        src: montana05,
+        alt: 'A bright turquoise lake beneath a towering cliff face and forested slopes',
+        caption: 'Montana',
+      },
+      {
+        src: montana06,
+        alt: 'Two friends resting on a warm sandstone slab above a valley with two lakes far below',
+        caption: 'Montana',
+      },
+    ],
+    slots: 0,
   },
   {
     id: 'idaho',
@@ -338,7 +447,19 @@ export const journey: Stop[] = [
     title: 'Idaho.',
     body: [],
     state: '16',
-    slots: 2,
+    photos: [
+      {
+        src: wyoming07,
+        alt: 'A tall waterfall pouring into a canyon, framed by a pine branch',
+        caption: 'Yellowstone, Idaho',
+      },
+      {
+        src: wyoming08,
+        alt: 'The pale yellow walls of a deep canyon under a cloudy sky',
+        caption: 'Yellowstone, Idaho',
+      },
+    ],
+    slots: 0,
   },
   {
     id: 'dc',
@@ -350,73 +471,117 @@ export const journey: Stop[] = [
     title: 'Washington,',
     em: 'D.C.',
     body: [],
-    slots: 2,
-  },
-  {
-    id: 'new-york',
-    place: 'New York',
-    region: 'New York',
-    at: [-74.01, 40.71],
-    zoom: 10,
-    kicker: 'Up the coast',
-    title: 'New York.',
-    body: [],
-    state: '36',
-    slots: 2,
-  },
-  {
-    id: 'florida',
-    place: 'Orlando',
-    region: 'Florida',
-    at: [-81.56, 28.39],
-    zoom: 5,
-    kicker: 'Family trips',
-    title: 'Florida, strictly',
-    em: 'for Disney.',
-    body: ["I've only ever been to Florida for one reason: Disney, with family."],
-    state: '12',
-    slots: 2,
+    photos: [
+      {
+        src: dc01,
+        alt: 'Black-and-white photo of a crowded museum rotunda, a friend walking past in the foreground',
+        caption: 'Washington, D.C.',
+      },
+      {
+        src: dc02,
+        alt: 'Selfie of Ferras on the Metro, a map of the lines on the wall behind',
+        caption: 'Metro, Washington, D.C.',
+      },
+    ],
+    slots: 0,
   },
   {
     id: 'spain',
     place: 'Las Palmas',
-    region: 'Gran Canaria, Spain',
+    region: 'Spain',
     at: [-15.44, 28.12],
     zoom: 9,
-    kicker: 'A wedding',
-    title: "My brother's",
-    em: 'wedding.',
-    body: ['I flew out to Las Palmas, on Gran Canaria, for my brother’s wedding.'],
+    kicker: 'Across the Atlantic',
+    title: 'Las Palmas,',
+    em: 'Spain.',
+    body: [],
     country: '724',
-    slots: 2,
+    photos: [
+      {
+        src: spain01,
+        alt: 'Sun breaking through clouds over flowering shrubs and green leaves',
+        caption: 'Las Palmas, Spain',
+      },
+      {
+        src: spain02,
+        alt: 'Rolling sand dunes under a low sun, a town on the horizon',
+        caption: 'Las Palmas, Spain',
+      },
+      {
+        src: spain03,
+        alt: 'Ferras holding a film camera up to his face on the sand dunes',
+        caption: 'Las Palmas, Spain',
+      },
+      {
+        src: spain04,
+        alt: 'Selfie of Ferras in round yellow glasses, a friend sitting against a stone wall behind',
+        caption: 'Las Palmas, Spain',
+      },
+    ],
+    slots: 0,
   },
   {
     id: 'umrah',
-    place: 'Makkah',
+    place: 'Makkah & Madinah',
     region: 'Saudi Arabia',
-    ar: 'مكة',
+    ar: 'مكة والمدينة',
     at: [39.83, 21.42],
-    zoom: 7,
+    view: [39.7, 22.95],
+    zoom: 5.5,
     kicker: 'Umrah',
     title: 'Umrah, with',
     em: 'friends.',
     body: [
-      'I went with a couple of friends to perform Umrah, the optional pilgrimage to Makkah. It was a great experience.',
+      'I went with a couple of friends to perform Umrah, the optional pilgrimage to Makkah, and we visited Madinah too. It was a great experience.',
     ],
     country: '682',
-    slots: 2,
-  },
-  {
-    id: 'turkey',
-    place: 'Türkiye',
-    region: 'Twice',
-    at: [32.5, 39.5],
-    zoom: 3.6,
-    kicker: 'Twice over',
-    title: 'Once with family,',
-    em: 'once solo.',
-    body: ["I've been to Türkiye twice: once with my whole family, and once travelling on my own."],
-    country: '792',
-    slots: 2,
+    photos: [
+      {
+        src: umrah01,
+        alt: 'A crowded plaza in front of the Prophet’s Mosque, its minarets rising behind',
+        caption: 'Madinah',
+      },
+      {
+        src: umrah02,
+        alt: 'The Prophet’s Mosque courtyard at dusk, white domes and a minaret under a pink sky',
+        caption: 'Madinah',
+      },
+      {
+        src: umrah03,
+        alt: 'Ferras reflected in a patterned window, white domes of the mosque behind',
+        caption: 'Madinah',
+      },
+      {
+        src: umrah04,
+        alt: 'A tall minaret and a row of domes against an evening sky',
+        caption: 'Madinah',
+      },
+      {
+        src: umrah05,
+        alt: 'People sitting on carpets inside the Prophet’s Mosque, between striped arches',
+        caption: 'Madinah',
+      },
+      {
+        src: umrah06,
+        alt: 'The Kaaba from below, the clock tower and a minaret behind it',
+        caption: 'Makkah',
+      },
+      {
+        src: umrah07,
+        alt: 'Pilgrims walking past a white-domed mosque on a sunny street',
+        caption: 'Saudi Arabia',
+      },
+      {
+        src: umrah08,
+        alt: 'Two friends looking out of a dark window at a brightly lit view',
+        caption: 'Saudi Arabia',
+      },
+      {
+        src: umrah09,
+        alt: 'Ferras in white ihram at night, pilgrims around him',
+        caption: 'Makkah',
+      },
+    ],
+    slots: 0,
   },
 ];
