@@ -1,7 +1,7 @@
 // The homepage globe: a halftone earth on a canvas that flies between the stops of
 // the journey as their cards scroll past. Each flight zooms out just far enough to
 // see both ends, then dives into the next place. The route is drawn as a running
-// stitch; Palestine is filled with cross-stitch.
+// stitch.
 import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, type GeoProjection } from 'd3-geo';
 
 export interface Camera {
@@ -69,24 +69,6 @@ export function createGlobe(canvas: HTMLCanvasElement, cameras: Camera[], onArri
   let running = false;
   let visible = true;
   let t0 = performance.now();
-
-  // A small cross-stitch tile for Palestine.
-  const stitch = (() => {
-    const c = document.createElement('canvas');
-    const s = 9;
-    c.width = c.height = s;
-    const x = c.getContext('2d')!;
-    x.strokeStyle = C.tatreez;
-    x.lineWidth = 1.1;
-    x.lineCap = 'round';
-    x.beginPath();
-    x.moveTo(2, 2);
-    x.lineTo(s - 2, s - 2);
-    x.moveTo(s - 2, 2);
-    x.lineTo(2, s - 2);
-    x.stroke();
-    return ctx.createPattern(c, 'repeat')!;
-  })();
 
   function resize() {
     const r = canvas.getBoundingClientRect();
@@ -255,24 +237,8 @@ export function createGlobe(canvas: HTMLCanvasElement, cameras: Camera[], onArri
         ctx.globalAlpha = 1;
       }
 
-      // Palestine is always stitched in; the active stop's shape is highlighted.
-      const pal = data.shapes.c275;
-      if (pal) {
-        ctx.beginPath();
-        path(pal);
-        ctx.fillStyle = C.olive;
-        ctx.globalAlpha = 0.85;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        if (z > 4) {
-          ctx.fillStyle = stitch;
-          ctx.fill();
-        }
-        ctx.strokeStyle = C.tatreez;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      if (cur.shape && cur.shape !== 'c275' && data.shapes[cur.shape] && !flight) {
+      // The active stop's country or state is highlighted.
+      if (cur.shape && data.shapes[cur.shape] && !flight) {
         ctx.beginPath();
         path(data.shapes[cur.shape]);
         // Land first: small islands (Gran Canaria) are too small for the base map.
@@ -318,7 +284,7 @@ export function createGlobe(canvas: HTMLCanvasElement, cameras: Camera[], onArri
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
 
-    // Pins: a cross-stitch X at every stop; the active one gets a diamond and a pulse.
+    // The active stop gets a pulsing diamond and its label; other stops are unmarked.
     const centre: [number, number] = [cam.lon, cam.lat];
     stops.forEach((i) => {
       const c = cameras[i];
@@ -326,18 +292,7 @@ export function createGlobe(canvas: HTMLCanvasElement, cameras: Camera[], onArri
       const p = proj(c.at);
       if (!p) return;
       const on = i === active;
-      const seen = active === 0 ? i === stops[0] || i === stops[1] : pos < 0 || stops.indexOf(i) <= pos;
-      const col = c.roots ? C.tatreez : C.accent;
-      ctx.strokeStyle = col;
-      ctx.globalAlpha = seen ? 1 : 0.35;
-      const s = on ? 5 : 3;
-      ctx.lineWidth = on ? 1.8 : 1.3;
-      ctx.beginPath();
-      ctx.moveTo(p[0] - s, p[1] - s);
-      ctx.lineTo(p[0] + s, p[1] + s);
-      ctx.moveTo(p[0] + s, p[1] - s);
-      ctx.lineTo(p[0] - s, p[1] + s);
-      ctx.stroke();
+      ctx.strokeStyle = c.roots ? C.tatreez : C.accent;
       if (on && !flight) {
         const k = reduced ? 0.4 : ((now - t0) % 1800) / 1800;
         const d = 9 + k * 14;
