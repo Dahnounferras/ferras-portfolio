@@ -1,18 +1,16 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import JourneyHero from '../components/JourneyHero.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import Timeline from '../components/Timeline.astro';
 import ProjectFeature from '../components/ProjectFeature.astro';
 import UnexposedSlot from '../components/UnexposedSlot.astro';
 import ContactSheet from '../components/ContactSheet.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
-import Keffiyeh from '../components/Keffiyeh.astro';
 import { site } from '../data/site';
 import work from '../data/roles.json';
 import projectData from '../data/projects.json';
 import { getDigitalPhotos, getFilmRolls } from '../lib/photos';
-import portrait from '../assets/portrait.jpg';
 
 const digital = (await getDigitalPhotos()).slice(0, 3);
 const roll = getFilmRolls()[0];
@@ -22,32 +20,9 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
 ---
 
 <Base current="home">
-  <section class="hero" id="top">
-    <div class="intro">
-      <p class="mono muted">Portfolio — Vol. 01 / {new Date().getFullYear()}</p>
-      <h1 class="display name">{site.name}<span class="accent">.</span></h1>
-      <p class="hello">{site.intro} <a class="more" href="/about">More about me&nbsp;→</a></p>
-      <dl class="facts">
-        {site.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-      </dl>
-    </div>
-    <figure class="portrait">
-      <div class="crop">
-        <Image src={portrait} alt={`Portrait of ${site.name}`} widths={[400, 800, 1200]} sizes="(min-width: 1000px) 460px, 100vw" loading="eager" fetchpriority="high" />
-        <span class="mark tl" aria-hidden="true"></span>
-        <span class="mark tr" aria-hidden="true"></span>
-        <span class="mark bl" aria-hidden="true"></span>
-        <span class="mark br" aria-hidden="true"></span>
-      </div>
-      <figcaption class="mono muted">
-        {site.portraitCaption.map((c) => <span>{c}</span>)}
-      </figcaption>
-    </figure>
-  </section>
+  <JourneyHero />
 
-  <Keffiyeh class="weave" height={40} />
-
-  <section id="work" class="section first">
+  <section id="work" class="section">
     <SectionHeader index="01 / Work" title={`${work.company},`} em={`${work.since} — now.`} lede={work.blurb} />
     <Timeline roles={work.roles} />
   </section>
@@ -89,7 +64,7 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
 
   <section id="contact" class="section contact">
     <p class="mono accent">04 / Contact</p>
-    <h2 class="display hello-big">Say hello<em class="accent">.</em> <span class="marhaba" lang="ar" dir="rtl">مرحبا</span></h2>
+    <h2 class="display hello-big">Say hello<em class="accent">.</em></h2>
     <div class="reach">
       <a class="email" href={site.email.startsWith('[') ? '#contact' : `mailto:${site.email}`}>{site.email}</a>
       <nav aria-label="Elsewhere" class="elsewhere">
@@ -106,93 +81,6 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
 </Base>
 
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
-    gap: 56px 72px;
-    align-items: end;
-    padding: clamp(56px, 8vw, 96px) 0 clamp(80px, 9vw, 120px);
-  }
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: 36px;
-  }
-  .name {
-    font-size: clamp(96px, 14vw, 208px);
-    line-height: 0.82;
-    letter-spacing: -0.025em;
-  }
-  .name .accent {
-    font-style: italic;
-  }
-  .hello {
-    max-width: 31ch;
-    font-size: clamp(19px, 1.8vw, 22px);
-    line-height: 1.5;
-    color: var(--ink-soft);
-    text-wrap: pretty;
-  }
-  .portrait {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    justify-self: end;
-    width: 100%;
-    max-width: 460px;
-  }
-  .crop {
-    position: relative;
-  }
-  .crop :global(img) {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    background: var(--surface);
-  }
-  .mark {
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    border-color: var(--ink-soft);
-    border-style: solid;
-    border-width: 0;
-    opacity: 0.7;
-  }
-  .tl { top: 16px; left: 16px; border-top-width: 1px; border-left-width: 1px; }
-  .tr { top: 16px; right: 16px; border-top-width: 1px; border-right-width: 1px; }
-  .bl { bottom: 16px; left: 16px; border-bottom-width: 1px; border-left-width: 1px; }
-  .br { bottom: 16px; right: 16px; border-bottom-width: 1px; border-right-width: 1px; }
-  .portrait figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 16px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-  }
-
-  .weave {
-    margin: 0 calc(var(--gutter) * -1);
-  }
-  .section.first {
-    border-top: 0;
-  }
-  .more {
-    white-space: nowrap;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--olive);
-    text-underline-offset: 5px;
-    text-decoration-thickness: 1px;
-  }
-  .marhaba {
-    display: inline-block;
-    font-family: var(--serif);
-    font-size: 0.42em;
-    color: var(--olive);
-    vertical-align: 0.6em;
-  }
   .section {
     display: flex;
     flex-direction: column;
@@ -242,9 +130,12 @@ const slotLines = ['Next side project — loading.', 'Still in the canister.', '
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: clamp(22px, 2.4vw, 32px);
+    font-family: var(--serif);
+    font-size: clamp(28px, 3vw, 40px);
+    letter-spacing: -0.01em;
     text-decoration: underline;
-    text-underline-offset: 6px;
+    text-decoration-color: var(--olive);
+    text-underline-offset: 7px;
     text-decoration-thickness: 1px;
     overflow-wrap: anywhere;
   }

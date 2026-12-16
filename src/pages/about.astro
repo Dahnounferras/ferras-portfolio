@@ -1,15 +1,14 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SectionHeader from '../components/SectionHeader.astro';
-import OliveBranch from '../components/OliveBranch.astro';
-import KeffiyehReader from '../components/KeffiyehReader.astro';
-import TatreezSampler from '../components/TatreezSampler.astro';
 import Tatreez from '../components/Tatreez.astro';
-import Keffiyeh from '../components/Keffiyeh.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
 import { about, type Block } from '../data/about';
 import { site } from '../data/site';
 import { getDigitalPhotos } from '../lib/photos';
+import aboud from '../assets/aboud.jpg';
+import raleigh from '../assets/raleigh-kid.jpg';
 
 // Drafts are visible while developing, never in a production build.
 const show = (b: Block) => !b.draft || import.meta.env.DEV;
@@ -26,25 +25,48 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
         {intro.map((b, i) => <p class:list={[i === 0 ? 'first' : 'lede', { draft: b.draft }]}>{b.text}</p>)}
       </div>
     </div>
-    <div class="branch">
-      <OliveBranch width={460} />
-      <p class="mono muted caption">Zaytoun — olive. Fig. 00</p>
-    </div>
   </section>
 
-  <Keffiyeh height={40} class="weave" />
+  <div class="places">
+    <figure class="place">
+      <div class="crop">
+        <Image
+          src={raleigh}
+          alt="Ferras as a kid, leaning into the camera with a wide-eyed grin"
+          widths={[460, 604]}
+          sizes="(min-width: 760px) 50vw, 100vw"
+          loading="eager"
+        />
+        <span class="mark tl" aria-hidden="true"></span>
+        <span class="mark tr" aria-hidden="true"></span>
+        <span class="mark bl" aria-hidden="true"></span>
+        <span class="mark br" aria-hidden="true"></span>
+      </div>
+      <figcaption class="mono muted caption">
+        <span>Fig. 00 — Raleigh, North Carolina</span>
+      </figcaption>
+    </figure>
+    <figure class="place">
+      <div class="crop">
+        <Image
+          src={aboud}
+          alt="Ferras and family as kids, standing around the stone village sign that reads Aboud in Arabic and English"
+          widths={[460, 604]}
+          sizes="(min-width: 760px) 50vw, 100vw"
+          loading="eager"
+        />
+        <span class="mark tl" aria-hidden="true"></span>
+        <span class="mark tr" aria-hidden="true"></span>
+        <span class="mark bl" aria-hidden="true"></span>
+        <span class="mark br" aria-hidden="true"></span>
+      </div>
+      <figcaption class="mono muted caption">
+        <span>Fig. 01 — Aboud, Palestine</span>
+        <span lang="ar" class="ar">عابود</span>
+      </figcaption>
+    </figure>
+  </div>
 
-  <section class="section">
-    <SectionHeader index="Keffiyeh" title="Read the" em="keffiyeh." lede={about.keffiyeh.lede} />
-    <KeffiyehReader parts={about.keffiyeh.parts} />
-    {show(about.keffiyeh.note) && <p class:list={['lede', { draft: about.keffiyeh.note.draft }]}>{about.keffiyeh.note.text}</p>}
-  </section>
-
-  <section class="section">
-    <SectionHeader index="Tatreez" title="Stitch by" em="stitch." lede={about.tatreez.lede} />
-    <p class="try mono"><Tatreez motif="diamond" size={3} />{about.tatreez.try}</p>
-    <TatreezSampler />
-  </section>
 
   <section class="section">
     <SectionHeader index="Off the clock" title="The rest" em="of me." />
@@ -85,16 +107,7 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
 
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 48px 72px;
-    align-items: center;
-    padding: clamp(56px, 8vw, 96px) 0 clamp(64px, 8vw, 104px);
-  }
-  @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-    }
+    padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 5vw, 56px);
   }
   .copy {
     display: flex;
@@ -115,43 +128,61 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
     line-height: 1.4;
     text-wrap: pretty;
   }
-  .branch {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 12px;
+  /* The two places, side by side */
+  .places {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding-bottom: clamp(64px, 8vw, 104px);
   }
-  .branch :global(svg) {
+  @media (max-width: 759px) {
+    .places {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+  .crop {
+    position: relative;
+  }
+  .crop :global(img) {
     width: 100%;
-    max-width: 460px;
     height: auto;
+    aspect-ratio: 604 / 453;
+    object-fit: cover;
+    background: var(--surface);
   }
+  .mark {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--ink);
+    opacity: 0.7;
+  }
+  .tl { top: 14px; left: 14px; border-top-width: 1px; border-left-width: 1px; }
+  .tr { top: 14px; right: 14px; border-top-width: 1px; border-right-width: 1px; }
+  .bl { bottom: 14px; left: 14px; border-bottom-width: 1px; border-left-width: 1px; }
+  .br { bottom: 14px; right: 14px; border-bottom-width: 1px; border-right-width: 1px; }
   .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 14px;
     font-size: 11px;
   }
-  .weave {
-    margin: 0 calc(var(--gutter) * -1);
+  .ar {
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--olive);
   }
-
   .section {
     display: flex;
     flex-direction: column;
     gap: clamp(40px, 5vw, 64px);
     padding: var(--section-y) 0;
     border-top: 1px solid var(--rule);
-  }
-  .weave + .section {
-    border-top: 0;
-  }
-  .try {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: -24px;
-    color: var(--ink-soft);
-    text-transform: none;
-    letter-spacing: 0.02em;
-    font-size: 13px;
   }
 
   .things {

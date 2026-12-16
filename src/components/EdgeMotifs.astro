@@ -1,0 +1,148 @@
+---
+// Frames every page: an olive vine climbing the opening screen's right edge.
+// Sits behind the content and draws itself in when it comes into view (see lib/reveal).
+
+// The vine is drawn hanging from the top, then flipped so it climbs from the bottom.
+// Leaves: [x, y, rotation, shade]; olives: [x, y, shade]. Units = the 360×860 viewBox.
+const H = 860;
+const leaves: [number, number, number, 0 | 1][] = [
+  [300, 18, 200, 0], [276, 12, 150, 1], [250, 10, 190, 0],
+  [318, 40, 150, 0], [312, 62, 20, 1], [290, 96, 160, 0], [282, 110, 40, 1],
+  [258, 140, 150, 0], [244, 170, 10, 0], [236, 212, 170, 1], [248, 250, 30, 0],
+  [270, 300, 150, 0], [290, 340, 20, 1], [292, 400, 160, 0], [286, 450, 30, 0],
+  [272, 500, 150, 1], [262, 550, 20, 0], [262, 610, 160, 0], [272, 660, 40, 1],
+  [292, 720, 150, 0], [310, 770, 30, 0], [320, 830, 160, 1],
+];
+const olives: [number, number, 0 | 1][] = [
+  [238, 222, 0], [248, 230, 1], [282, 466, 0], [256, 570, 0], [266, 580, 1],
+];
+// Leaves near the corner unfurl first, so the vine reads as climbing.
+const delay = (y: number) => (0.5 + (y / H) * 1.5).toFixed(2);
+const leaf = 'M0 0C7 -6 21 -6 30 0C21 6 7 6 0 0Z';
+---
+
+<div class="edges start" aria-hidden="true" data-reveal>
+  <svg class="vine" viewBox={`0 0 360 ${H}`} preserveAspectRatio="xMaxYMax meet">
+    <g transform={`translate(0 ${H}) scale(1 -1)`}>
+      <path class="stem" pathLength="1" d="M330 -10C300 80 250 120 232 195S300 330 290 430S250 600 270 680S330 840 322 910" />
+      <path class="stem twig" pathLength="1" d="M326 26C300 14 270 8 236 10" />
+      {
+        leaves.map(([x, y, r, shade]) => (
+          <g transform={`translate(${x} ${y}) rotate(${r})`}>
+            <g class:list={['leaf', { dark: shade }]} style={`--d:${delay(y)}s`}>
+              <path d={leaf} />
+              <path class="rib" d="M3 0L26 0" />
+            </g>
+          </g>
+        ))
+      }
+      {
+        olives.map(([x, y, shade]) => (
+          <ellipse class:list={['fruit', { dark: shade }]} cx={x} cy={y} rx="4.6" ry="6.2" style={`--d:${delay(y)}s`} />
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<script>
+  import { reveal } from '../lib/reveal';
+  reveal();
+</script>
+
+<style>
+  /* Behind everything. Body's background is painted on the canvas, so z-index -1
+     still shows above it. */
+  .edges {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* The opening screen */
+  .start {
+    top: 0;
+    height: clamp(640px, 100svh, 1000px);
+  }
+  svg {
+    position: absolute;
+    display: block;
+  }
+
+  /* Olive vine, bottom-right */
+  .vine {
+    right: 0;
+    bottom: 0;
+    height: min(100%, 860px);
+    aspect-ratio: 360 / 860;
+    overflow: visible;
+    opacity: 0.9;
+  }
+  .stem {
+    fill: none;
+    stroke: var(--olive-line);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .twig {
+    stroke-width: 1.8;
+  }
+  .leaf path {
+    fill: var(--olive);
+  }
+  .leaf.dark path {
+    fill: color-mix(in srgb, var(--olive) 80%, var(--olive-deep));
+  }
+  .leaf .rib {
+    fill: none;
+    stroke: var(--olive-deep);
+    stroke-width: 0.9;
+    opacity: 0.7;
+  }
+  .fruit {
+    fill: var(--olive-line);
+  }
+  .fruit.dark {
+    fill: color-mix(in srgb, var(--olive-line) 75%, var(--olive-deep));
+  }
+
+  /* Draw-in */
+  .stem {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+  }
+  .leaf,
+  .fruit {
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d);
+  }
+  .fruit {
+    transform-origin: center;
+  }
+  .in .leaf,
+  .in .fruit {
+    transform: none;
+  }
+  .in .stem {
+    stroke-dashoffset: 0;
+  }
+
+  /* Narrower screens have less margin: a smaller, fainter vine */
+  @media (max-width: 1359px) {
+    .vine {
+      height: min(70%, 600px);
+      opacity: 0.55;
+    }
+  }
+  /* Phones: no side margin for the vine */
+  @media (max-width: 899px) {
+    .vine {
+      display: none;
+    }
+  }
+</style>

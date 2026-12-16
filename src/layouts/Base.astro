@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import EdgeMotifs from '../components/EdgeMotifs.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -22,7 +23,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#1f2630" />
+    <meta name="theme-color" content="#1b2116" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -31,6 +32,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip mono" href="#main">Skip to content</a>
+    <EdgeMotifs />
     <Nav current={current} />
     <main id="main" class="wrap">
       <slot />

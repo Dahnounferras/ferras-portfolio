@@ -6,25 +6,27 @@
 @import '@fontsource/jetbrains-mono/500.css';
 
 :root {
-  /* Ground & ink */
-  --bg: #1f2630;
-  --surface: #29313c;
-  --strip: #0c0f13;
-  --rule: #343d49;
-  --rule-strong: #4a5462;
-  --ink: #eceef1;
-  --ink-soft: #cdd2d9;
-  --muted: #96a0ad;
+  /* Ground & ink — deep olive grove at night. Text contrast (WCAG):
+     ink 14.2, ink-soft 11.1, muted 6.8, accent 5.1, olive 9.0 on --bg;
+     all stay above 4.5 on --surface too. */
+  --bg: #1b2116;
+  --surface: #252c1e;
+  --strip: #0d1009;
+  --rule: #323a29;
+  --rule-strong: #4b5640;
+  --ink: #f0eee4;
+  --ink-soft: #d4d6c4;
+  --muted: #a3aa8f;
 
   /* Safelight accent — swap here to restyle everything */
-  --accent: #e8553f;
+  --accent: #ee6449;
 
   /* Palestine — olive grove, tatreez thread, keffiyeh weave */
-  --olive: #9aa86a;
-  --olive-deep: #2b3222;
-  --olive-line: #6f7d4a;
-  --tatreez: #d0413d;
-  --weave: #c9cdd3;
+  --olive: #b9c77f;
+  --olive-deep: #2a331f;
+  --olive-line: #7f8f55;
+  --tatreez: #d9483f;
+  --weave: #d4d6c4;
 
   /* The Offseason panel */
   --teal: #12302e;
@@ -60,6 +62,7 @@ html {
 }
 
 body {
+  position: relative; /* lets EdgeMotifs pin a corner to the end of the page */
   margin: 0;
   background: var(--bg);
   color: var(--ink);

@@ -1,26 +1,14 @@
 ---
-import Keffiyeh from './Keffiyeh.astro';
 import OliveBranch from './OliveBranch.astro';
-const year = new Date().getFullYear();
 ---
 
 <footer class="wrap">
-  <Keffiyeh height={28} class="weave" />
   <div class="row">
     <OliveBranch width={120} leaves={7} olives={[0.45, 0.7]} />
-    <div class="mono muted meta">
-      <span>© {year} Ferras</span>
-      <span>Keffiyeh &amp; tatreez hand-stitched in SVG</span>
-      <span>Shot on silicon &amp; silver</span>
-    </div>
   </div>
 </footer>
 
 <style>
-  .weave {
-    margin-top: 8px;
-    opacity: 0.55;
-  }
   .row {
     display: flex;
     flex-wrap: wrap;
@@ -28,12 +16,6 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     gap: 24px;
     padding: 36px 0 56px;
-  }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    border-top: 1px solid var(--rule);
   }
 </style>

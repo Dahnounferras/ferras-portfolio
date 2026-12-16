@@ -1,5 +1,5 @@
 // Adds `.in` to every [data-reveal] element the first time it scrolls into view.
-// Shared by the tatreez, olive branch and keffiyeh motifs; safe to call many times.
+// Shared by the tatreez and olive branch motifs; safe to call many times.
 let io: IntersectionObserver | undefined;
 
 export function reveal() {
