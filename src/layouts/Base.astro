@@ -12,6 +12,17 @@ interface Props {
 }
 const { title = site.title, description = site.description, current } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Tells search engines who the site belongs to, and which profiles are the same person.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.fullName,
+  jobTitle: 'Software Engineer',
+  worksFor: { '@type': 'Organization', name: 'Bandwidth' },
+  url: Astro.site?.href,
+  sameAs: site.links.map((l) => l.href).filter((h) => h.startsWith('http')),
+};
 ---
 
 <!doctype html>
@@ -25,10 +36,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#1b2116" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.fullName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
     <a class="skip mono" href="#main">Skip to content</a>

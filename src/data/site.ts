@@ -3,9 +3,10 @@
 
 export const site = {
   name: 'Ferras',
-  title: 'Ferras — Software engineer & photographer',
+  fullName: 'Ferras Dahnoun',
+  title: 'Ferras Dahnoun — Software engineer & photographer',
   description:
-    'Software engineer at Bandwidth. Off the clock, usually behind a camera — digital and 35mm film.',
+    'Ferras Dahnoun is a Palestinian American software engineer at Bandwidth and a photographer, shooting digital and 35mm film.',
   intro:
     'Building things with code, capturing things through a lens, and finding new perspectives along the way. Palestinian American, Raleigh-raised, and a software engineer at Bandwidth.',
   facts: [
@@ -14,7 +15,6 @@ export const site = {
     { label: 'Stack', value: 'Java / Spring Boot' },
     { label: 'Shooting', value: 'Digital & 35mm film' },
   ],
-  portraitCaption: ['Fig. 01 — Grand Teton, 2026', 'Sony a6000 · 16mm · f/5.6 · 1/125s'],
   email: 'ferras.dahnoun@gmail.com',
   links: [
     { label: 'GitHub', href: 'https://github.com/Dahnounferras' },

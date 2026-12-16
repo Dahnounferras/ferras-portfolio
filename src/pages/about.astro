@@ -3,21 +3,17 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import Tatreez from '../components/Tatreez.astro';
-import PhotoFrame from '../components/PhotoFrame.astro';
 import { about, type Block } from '../data/about';
 import { site } from '../data/site';
-import { getDigitalPhotos } from '../lib/photos';
 import aboud from '../assets/aboud.jpg';
 import raleigh from '../assets/raleigh-kid.jpg';
 
 // Drafts are visible while developing, never in a production build.
 const show = (b: Block) => !b.draft || import.meta.env.DEV;
 const intro = about.intro.filter(show);
-const things = about.things.filter(show);
-const photos = (await getDigitalPhotos()).slice(3, 6);
 ---
 
-<Base title={`About — ${site.name}`} description="Palestinian American software engineer and photographer." current="about">
+<Base title={`About — ${site.fullName}`} description="Ferras Dahnoun: Palestinian American software engineer and photographer, raised in Raleigh, with family roots in Palestine." current="about">
   <section class="hero">
     <div class="copy">
       <SectionHeader index="00 / About" title={about.title} em={about.em} level="h1" />
@@ -42,9 +38,7 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
         <span class="mark bl" aria-hidden="true"></span>
         <span class="mark br" aria-hidden="true"></span>
       </div>
-      <figcaption class="mono muted caption">
-        <span>Fig. 00 — Raleigh, North Carolina</span>
-      </figcaption>
+      <figcaption class="mono muted caption">Raleigh, North Carolina</figcaption>
     </figure>
     <figure class="place">
       <div class="crop">
@@ -60,41 +54,10 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
         <span class="mark bl" aria-hidden="true"></span>
         <span class="mark br" aria-hidden="true"></span>
       </div>
-      <figcaption class="mono muted caption">
-        <span>Fig. 01 — Aboud, Palestine</span>
-      </figcaption>
+      <figcaption class="mono muted caption">Aboud, Palestine</figcaption>
     </figure>
   </div>
 
-
-  <section class="section">
-    <SectionHeader index="Off the clock" title="The rest" em="of me." />
-    <dl class="things">
-      {
-        things.map((t) => (
-          <div class:list={{ draft: t.draft }}>
-            <dt class="mono muted">
-              <Tatreez motif="cypress" size={2} />
-              {t.label}
-            </dt>
-            <dd>{t.text}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
-
-  {
-    photos.length > 0 && (
-      <section class="section">
-        <SectionHeader index="Through the lens" title="How I" em="see things." lede="A few frames from the archive." />
-        <div class="photos">
-          {photos.map((p) => <PhotoFrame photo={p} ratio="4 / 5" />)}
-        </div>
-        <a class="btn btn--line archive" href="/photography">Enter the archive <span aria-hidden="true">→</span></a>
-      </section>
-    )
-  }
 
   <section class="section outro">
     <Tatreez motif="star" size={9} stitch label="Tatreez star" />
@@ -162,10 +125,6 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
   .bl { bottom: 14px; left: 14px; border-bottom-width: 1px; border-left-width: 1px; }
   .br { bottom: 14px; right: 14px; border-bottom-width: 1px; border-right-width: 1px; }
   .caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
     margin-top: 14px;
     font-size: 11px;
   }
@@ -177,39 +136,6 @@ const photos = (await getDigitalPhotos()).slice(3, 6);
     border-top: 1px solid var(--rule);
   }
 
-  .things {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-    gap: 0 48px;
-    margin: 0;
-  }
-  .things div {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 24px 0 28px;
-    border-top: 1px solid var(--rule);
-  }
-  .things dt {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    --stitch: var(--olive);
-  }
-  .things dd {
-    font-family: var(--serif);
-    font-size: clamp(22px, 2vw, 28px);
-    line-height: 1.25;
-    text-wrap: pretty;
-  }
-  .photos {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 20px;
-  }
-  .archive {
-    align-self: flex-start;
-  }
   .outro {
     align-items: center;
     text-align: center;

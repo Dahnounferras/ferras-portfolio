@@ -18,16 +18,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const isWide = (ph: Photo) => ph.src.width / ph.src.height > 1.2;
 function frameLayout(photos: Photo[]) {
   const shown = photos.slice(0, 4);
-  if (shown.length >= 3 && isWide(shown[0])) {
-    const tiles = shown.slice(1);
-    return { lead: shown[0], tiles, ratio: '1 / 1', cols: tiles.length };
-  }
-  return {
-    lead: undefined,
-    tiles: shown,
-    ratio: shown.every(isWide) ? '3 / 2' : '4 / 5',
-    cols: shown.length === 4 ? 2 : shown.length,
-  };
+  const layout =
+    shown.length >= 3 && isWide(shown[0])
+      ? { lead: shown[0], tiles: shown.slice(1), ratio: '1 / 1', cols: shown.length - 1 }
+      : {
+          lead: undefined,
+          tiles: shown,
+          ratio: shown.every(isWide) ? '3 / 2' : '4 / 5',
+          cols: shown.length === 4 ? 2 : shown.length,
+        };
+  // Grow the photos only as far as they stay sharp: every photo needs at least 2x
+  // its on-screen width in real pixels. Never smaller than the old 480px.
+  const smallest = Math.min(...layout.tiles.map((t) => t.src.width));
+  const limits = [600];
+  if (layout.lead) limits.push(layout.lead.src.width / 2);
+  if (layout.tiles.length) limits.push((smallest * layout.cols) / 2);
+  return { ...layout, maxW: Math.round(Math.max(480, Math.min(...limits))) };
 }
 
 
@@ -38,6 +44,13 @@ const groupInfo = (i: number) => {
   const members = journey.filter((s) => s.group === g);
   return `${members.indexOf(journey[i]) + 1} of ${members.length}`;
 };
+
+// Side quests: every trip away from home, introduced by a divider before the first.
+const firstTravel = journey.findIndex((s) => s.travel);
+const quests = journey.map((s, k) => ({ s, i: k + 1 })).filter((q) => q.s.travel);
+const questGroups = [
+  ...new Set(quests.map((q) => q.s.group ?? 'Elsewhere')),
+].map((name) => ({ name, items: quests.filter((q) => (q.s.group ?? 'Elsewhere') === name) }));
 
 // One camera per card: the overture, then every stop.
 const cameras: (Camera & { place: string; coord: string })[] = [
@@ -50,7 +63,7 @@ const cameras: (Camera & { place: string; coord: string })[] = [
     shape: s.country ? `c${s.country}` : s.state ? `s${s.state}` : undefined,
     roots: s.roots,
     label: s.place,
-    place: `${s.place}, ${s.region}`,
+    place: [s.place, s.region].filter(Boolean).join(', '),
     coord: coord(s.at),
   })),
 ];
@@ -80,7 +93,7 @@ const total = cameras.length;
 
   <ol class="steps">
     <li class="step overture" data-step="0">
-      <h1 class="display name">{site.name}<span class="accent">.</span></h1>
+      <h1 class="display name">{site.fullName}<span class="accent">.</span></h1>
       <p class="hello">{site.intro} <a class="more" href="/about">More about me&nbsp;→</a></p>
       <p class="two mono">
         <span>Raleigh, NC</span>
@@ -101,6 +114,33 @@ const total = cameras.length;
         const i = k + 1;
         const g = groupInfo(k);
         return (
+          <>
+          {k === firstTravel && (
+            <li class="quests" aria-labelledby="side-quests">
+              <p class="mono accent kicker">
+                <Tatreez motif="diamond" size={3} stitch />
+                Travel
+              </p>
+              <h2 class="display title" id="side-quests">Side quests</h2>
+              <div class="quest-groups">
+                {questGroups.map((g) => (
+                  <div class="quest-group">
+                    <p class="mono muted quest-head">{g.name}</p>
+                    <ol class="quest-list">
+                      {g.items.map((q) => (
+                        <li>
+                          <a href={`#stop-${q.i}`}>
+                            <span class="mono muted">{pad(q.i)}</span>
+                            <span class="quest-name">{q.s.title}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ))}
+              </div>
+            </li>
+          )}
           <li class:list={['step', { roots: s.roots, sub: g && !g.startsWith('1 ') }]} data-step={i} id={`stop-${i}`}>
             <p class="mono accent kicker">
               <Tatreez motif={s.roots ? 'star' : 'diamond'} size={s.roots ? 2 : 3} stitch />
@@ -116,21 +156,21 @@ const total = cameras.length;
               )}
             </h2>
             <p class="mono muted where">
-              {s.place}, {s.region} · {coord(s.at)}
+              {coord(s.at)}
             </p>
             {s.body.map((p) => <p class="body">{p}</p>)}
             {(() => {
-              const { lead, tiles, ratio, cols } = frameLayout(s.photos ?? []);
+              const { lead, tiles, ratio, cols, maxW } = frameLayout(s.photos ?? []);
               return (
                 (lead || tiles.length > 0) && (
-                  <div class="frames">
+                  <div class="frames" style={`--max: ${maxW}px`}>
                     {lead && (
                       <Image
                         class="lead"
                         src={lead.src}
                         alt={lead.alt}
-                        widths={[480, 960]}
-                        sizes="(max-width: 899px) 92vw, 480px"
+                        widths={[480, 960, 1200]}
+                        sizes="(max-width: 899px) 92vw, 600px"
                         style={lead.focus ? `object-position: ${lead.focus}` : undefined}
                       />
                     )}
@@ -140,8 +180,8 @@ const total = cameras.length;
                           <Image
                             src={ph.src}
                             alt={ph.alt}
-                            widths={[240, 480]}
-                            sizes={cols === 1 ? '480px' : '240px'}
+                            widths={[240, 480, 720]}
+                            sizes={`(max-width: 899px) ${Math.round(92 / cols)}vw, ${Math.round(maxW / cols)}px`}
                             style={ph.focus ? `object-position: ${ph.focus}` : undefined}
                           />
                         ))}
@@ -152,6 +192,7 @@ const total = cameras.length;
               );
             })()}
           </li>
+          </>
         );
       })
     }
@@ -221,7 +262,7 @@ const total = cameras.length;
 <style>
   .journey {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
     gap: 0 clamp(24px, 4vw, 56px);
     padding-top: clamp(24px, 4vw, 48px);
   }
@@ -315,10 +356,9 @@ const total = cameras.length;
     grid-row: 1;
     list-style: none;
     margin: 0;
-    padding: 0 0 30svh;
+    padding: 0 0 12svh;
   }
   .step {
-    min-height: 78svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -329,9 +369,6 @@ const total = cameras.length;
   }
   .step.on {
     opacity: 1;
-  }
-  .step.sub {
-    min-height: 58svh;
   }
   .overture {
     min-height: calc(100svh - 120px);
@@ -425,12 +462,63 @@ const total = cameras.length;
     color: var(--olive);
   }
 
+  /* Side quests: a divider and index before the travel stops */
+  .quests {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 48px;
+    padding: 56px 0 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .quest-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 24px 40px;
+    max-width: 600px;
+    margin-top: 8px;
+  }
+  .quest-head {
+    font-size: 11px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .quest-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .quest-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-height: 44px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .quest-list a:hover {
+    color: var(--olive);
+  }
+  .quest-list .mono {
+    font-size: 11px;
+  }
+  .quest-name {
+    font-family: var(--serif);
+    font-size: 20px;
+  }
+  .step {
+    scroll-margin-top: 80px;
+  }
+
   /* Photo frames: one lead photo, then an even row of tiles, all cropped to shape */
   .frames {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    max-width: 480px;
+    max-width: var(--max, 480px);
     margin-top: 8px;
   }
   .frames :global(img) {
@@ -485,9 +573,6 @@ const total = cameras.length;
     .steps {
       grid-row: 2;
       padding-bottom: 20svh;
-    }
-    .step {
-      min-height: 60svh;
     }
     .overture {
       min-height: 0;

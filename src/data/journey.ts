@@ -60,7 +60,7 @@ export interface Photo {
 export interface Stop {
   id: string;
   place: string;
-  region: string;
+  region?: string;
   /** Arabic name, shown beside the place */
   at: [number, number];
   /** camera centre, when it should frame a region rather than sit on the pin */
@@ -71,6 +71,8 @@ export interface Stop {
   em?: string;
   body: string[];
   group?: string;
+  /** A trip away from home: listed under "Side quests" on the homepage */
+  travel?: boolean;
   state?: string;
   country?: string;
   /** Palestine: the land turns olive and the pin is stitched */
@@ -87,8 +89,7 @@ export const journey: Stop[] = [
     at: [-78.64, 35.78],
     zoom: 9,
     kicker: 'Home',
-    title: 'Born and',
-    em: 'raised.',
+    title: 'Raleigh, North Carolina',
     body: [
       'Raleigh is home. I grew up going to an Islamic school, then Raleigh Charter High School.',
     ],
@@ -114,17 +115,15 @@ export const journey: Stop[] = [
   },
   {
     id: 'palestine',
-    place: 'Aboud',
-    region: 'Palestine',
+    place: 'Palestine',
     at: [35.07, 32.03],
     view: [35.05, 31.42],
     zoom: 24,
     kicker: 'Roots',
-    title: 'Where my family',
-    em: 'is from.',
+    title: 'Palestine',
     body: [
-      "Aboud is my parents' village, in the hills northwest of Ramallah. I've been twice: once when I was very young, and again at about sixteen.",
-      "I didn't grow up speaking Arabic, and for a long time I felt disconnected from my parents' roots. Going back as a young adult changed that. It's why I've kept learning the language, harder than I ever had before.",
+      "My family is from Aboud, a village tucked into the hills northwest of Ramallah. I've had the chance to visit twice, first as a young child and again when I was around sixteen.",
+      "I grew up speaking some Arabic, but never quite felt as connected to the language or my culture as I wanted to be. Visiting Palestine as a young adult changed that. It made me want to reconnect with my roots, and I've been working on my Arabic ever since, one conversation and one new word at a time.",
     ],
     country: '275',
     roots: true,
@@ -159,10 +158,9 @@ export const journey: Stop[] = [
     at: [-79.06, 35.91],
     zoom: 14,
     kicker: 'University',
-    title: 'Three years',
-    em: 'in Chapel Hill.',
+    title: 'Chapel Hill, North Carolina',
     body: [
-      'I studied at the University of North Carolina at Chapel Hill and lived there for three years. I spent a lot of it with the Muslim Student Association.',
+      "I graduated from UNC Chapel Hill with a B.S. in Computer Science and minors in Arabic and Data Science, and spent much of my time there with the Muslim Student Association.",
     ],
     photos: [
       {
@@ -185,18 +183,15 @@ export const journey: Stop[] = [
   },
   {
     id: 'denver',
-    place: 'Denver',
-    region: 'Colorado',
+    travel: true,
+    place: 'Colorado',
+    region: 'United States',
     at: [-104.99, 39.74],
     zoom: 6,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Every year since',
-    em: 'graduation.',
-    body: [
-      "Since we finished college, my friends and I have taken a hiking trip together every year. It's how I've seen most of the American West.",
-      'The first was summer 2024, starting in Denver and the Colorado mountains.',
-    ],
+    title: 'Colorado',
+    body: [],
     state: '08',
     photos: [
       {
@@ -224,15 +219,15 @@ export const journey: Stop[] = [
   },
   {
     id: 'utah',
+    travel: true,
     place: 'Utah',
     region: 'United States',
     at: [-109.6, 38.5],
     zoom: 5,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Then west,',
-    em: 'into Utah.',
-    body: ['Same summer, we kept going into the red rock canyons of Utah.'],
+    title: 'Utah',
+    body: [],
     state: '49',
     photos: [
       {
@@ -260,13 +255,14 @@ export const journey: Stop[] = [
   },
   {
     id: 'seattle',
-    place: 'Seattle',
-    region: 'Washington',
+    travel: true,
+    place: 'Washington',
+    region: 'United States',
     at: [-122.33, 47.61],
     zoom: 6,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Seattle.',
+    title: 'Washington',
     body: [],
     state: '53',
     photos: [
@@ -296,13 +292,14 @@ export const journey: Stop[] = [
   },
   {
     id: 'wyoming',
+    travel: true,
     place: 'Wyoming',
     region: 'United States',
     at: [-110.8, 43.74],
     zoom: 5,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Wyoming.',
+    title: 'Wyoming',
     body: [],
     state: '56',
     photos: [
@@ -332,13 +329,14 @@ export const journey: Stop[] = [
   },
   {
     id: 'montana',
+    travel: true,
     place: 'Montana',
     region: 'United States',
     at: [-110.4, 46.9],
     zoom: 4.5,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Montana.',
+    title: 'Montana',
     body: [],
     state: '30',
     photos: [
@@ -367,13 +365,14 @@ export const journey: Stop[] = [
   },
   {
     id: 'idaho',
+    travel: true,
     place: 'Idaho',
     region: 'United States',
     at: [-114.7, 44.1],
     zoom: 4.5,
     group: 'The annual hike',
     kicker: 'The annual hike',
-    title: 'Idaho.',
+    title: 'Idaho',
     body: [],
     state: '16',
     photos: [
@@ -392,13 +391,13 @@ export const journey: Stop[] = [
   },
   {
     id: 'dc',
+    travel: true,
     place: 'Washington',
     region: 'D.C.',
     at: [-77.04, 38.9],
     zoom: 10,
     kicker: 'Up the coast',
-    title: 'Washington,',
-    em: 'D.C.',
+    title: 'Washington, D.C.',
     body: [],
     photos: [
       {
@@ -416,13 +415,12 @@ export const journey: Stop[] = [
   },
   {
     id: 'spain',
-    place: 'Las Palmas',
-    region: 'Spain',
+    travel: true,
+    place: 'Spain',
     at: [-15.44, 28.12],
     zoom: 9,
     kicker: 'Across the Atlantic',
-    title: 'Las Palmas,',
-    em: 'Spain.',
+    title: 'Spain',
     body: [],
     country: '724',
     photos: [
@@ -446,17 +444,14 @@ export const journey: Stop[] = [
   },
   {
     id: 'umrah',
-    place: 'Makkah & Madinah',
-    region: 'Saudi Arabia',
+    travel: true,
+    place: 'Saudi Arabia',
     at: [39.83, 21.42],
     view: [39.7, 22.95],
     zoom: 5.5,
     kicker: 'Umrah',
-    title: 'Umrah, with',
-    em: 'friends.',
-    body: [
-      'I went with a couple of friends to perform Umrah, the optional pilgrimage to Makkah, and we visited Madinah too. It was a great experience.',
-    ],
+    title: 'Saudi Arabia',
+    body: [],
     country: '682',
     photos: [
       {
